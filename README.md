@@ -227,10 +227,9 @@ docker compose up --build -d
 ```
 
 Si ya construiste las imágenes previamente y solo quieres iniciar los servicios:
-```bash1
+`````bash
 docker compose up -d
-```
-
+`````
 Al iniciar, el contenedor de la API ejecuta automáticamente `alembic upgrade head` para aplicar las migraciones sobre PostgreSQL.
 
 ### 3. Servicios y puertos disponibles
@@ -241,10 +240,11 @@ Con la configuración por defecto de `.env`, los servicios quedan accesibles en:
 - **Mailpit (Bandeja de correo de prueba):** `http://localhost:8025`
 
 ### 4. Cargar datos iniciales (Seeders) y migraciones manuales
-Para poblar la base de datos en PostgreSQL con los registros iniciales:
-```bash
+Define en `.env` las claves `SEED_ADMIN_PASSWORD` y `SEED_USER_PASSWORD` (ver [Cuentas de demostración](#cuentas-de-demostración)). Luego reconstruye la API, para que lea los cambios, y carga los datos:
+`````bash
+docker compose up --build -d
 docker compose exec api python -m app.infrastructure.seeders.seed
-```
+`````
 
 Si necesitas ejecutar o revisar migraciones manualmente dentro del contenedor:
 ```bash
@@ -324,21 +324,36 @@ uv run alembic downgrade base   # deshacer todas las migraciones
 ```
 
 ### Ejecutar seeders (carga inicial)
-Inserta 3 usuarios, 3 categorías, 3 hábitos y 2 registros, con relaciones 1:N válidas. Si la base ya tiene usuarios, no vuelve a insertar datos:
-```bash
-uv run python -m app.infrastructure.seeders.seed
-```
+Crea un administrador, un usuario de prueba, 3 categorías, 3 hábitos y 2 registros, con relaciones 1:N válidas. Las claves se leen del archivo `.env`:
+`````bash
+uv run --env-file .env python -m app.infrastructure.seeders.seed
+`````
+
+### Cuentas de demostración
+
+| Cuenta | Correo por defecto | Variables | Rol |
+| --- | --- | --- | --- |
+| Administrador | `admin@example.com` | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | `admin` |
+| Usuario de prueba | `demo@example.com` | `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | `usuario` |
+
+- Las claves no tienen valor por defecto y deben tener de 12 a 128 caracteres.
+- Ejecutar el seeder otra vez no duplica datos ni cambia las claves ya guardadas.
+- Si un correo ya existe con otro rol, el seeder se detiene sin escribir datos.
+- Usa un dominio real o `example.com`: el inicio de sesión rechaza correos terminados en `.local` o `.test`.
+
+Para comprobar los permisos, envía `POST /categorias/` con un nombre nuevo: sin token responde 401; con el token del usuario, 403; y con el del administrador, 201. Los tokens se obtienen en `POST /auth/login`.
 
 Para reiniciar la base desde cero (SQLite):
 ```bash
 rm habitos.db
 uv run alembic upgrade head
-uv run python -m app.infrastructure.seeders.seed
+uv run --env-file .env python -m app.infrastructure.seeders.seed
 ```
 
 ### Ejecutar el servidor de desarrollo:
+La API necesita `JWT_SECRET_KEY`, así que se carga el archivo `.env`:
 ```bash
-uv run uvicorn app.main:app --reload
+uv run --env-file .env uvicorn app.main:app --reload
 ```
 
 ## Acceso a Swagger/OpenAPPI
