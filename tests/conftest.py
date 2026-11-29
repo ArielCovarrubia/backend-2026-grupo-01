@@ -23,6 +23,8 @@ from app.infrastructure.repositories import usuario_repository
 from app.main import app
 from app.presentation.dependencies import get_usuario_actual
 
+CLAVE_VALIDA = "clave-de-prueba-123"
+
 
 @pytest.fixture
 def session():
@@ -112,7 +114,9 @@ def client(client_sin_login):
 
 @pytest.fixture
 def usuario(client_sin_login):
-    response = client_sin_login.post("/usuarios/", json={"name": "Patricio", "email": "pato@x.cl"})
+    response = client_sin_login.post(
+        "/usuarios/", json={"name": "Patricio", "email": "pato@x.cl", "password": CLAVE_VALIDA}
+    )
     assert response.status_code == 201, response.text
     return response.json()
 

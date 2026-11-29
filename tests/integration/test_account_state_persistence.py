@@ -9,10 +9,10 @@ from app.domain.exceptions import ConflictoError
 def test_case_insensitive_duplicate_email_is_rejected(session):
     from app.application.services.usuario_service import crear_usuario
 
-    crear_usuario(name="Ana One", email="ana@x.cl", db=session)
+    crear_usuario(name="Ana One", email="ana@x.cl", password="clave-de-prueba-123", db=session)
 
     with pytest.raises(ConflictoError):
-        crear_usuario(name="Ana Two", email="ANA@X.CL", db=session)
+        crear_usuario(name="Ana Two", email="ANA@X.CL", password="clave-de-prueba-123", db=session)
 
 
 @pytest.mark.integration

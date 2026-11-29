@@ -2,6 +2,8 @@ from datetime import date
 
 import pytest
 
+from tests.conftest import CLAVE_VALIDA
+
 
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity", -1, 1_000_001])
 def test_invalid_measured_values_return_422(client, habito, value):
@@ -57,7 +59,10 @@ def test_email_longer_than_100_characters_returns_422(client_sin_login):
     email = "x@" + "a." * 50 + "com"
     assert len(email) > 100
 
-    response = client_sin_login.post("/usuarios/", json={"name": "Valid User", "email": email})
+    response = client_sin_login.post(
+        "/usuarios/",
+        json={"name": "Valid User", "email": email, "password": CLAVE_VALIDA},
+    )
 
     assert response.status_code == 422
 

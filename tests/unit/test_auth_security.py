@@ -1,26 +1,34 @@
-import importlib
 from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
 
 from app.domain.exceptions import TokenInvalido
+from app.presentation.schemas.usuario_schema import UsuarioCreate
 
 
 def test_registration_dto_rejects_short_password():
-    schema = importlib.import_module("app.presentation.schemas.auth_schema")
-    registration_dto = vars(schema)["RegistroDTO"]
     with pytest.raises(ValidationError):
-        registration_dto(name="Ana Example", email="ana@example.test", password="short")
+        UsuarioCreate(name="Ana Example", email="ana@example.com", password="short")
+
+
+def test_registration_dto_requires_password():
+    with pytest.raises(ValidationError):
+        UsuarioCreate(name="Ana Example", email="ana@example.com")
+
+
+def test_registration_dto_keeps_password_spaces():
+    dto = UsuarioCreate(
+        name="Ana Example", email="ana@example.com", password="  clave con espacios  "
+    )
+    assert dto.password == "  clave con espacios  "
 
 
 def test_registration_dto_forbids_extra_fields():
-    schema = importlib.import_module("app.presentation.schemas.auth_schema")
-    registration_dto = vars(schema)["RegistroDTO"]
     with pytest.raises(ValidationError):
-        registration_dto(
+        UsuarioCreate(
             name="Ana Example",
-            email="ana@example.test",
+            email="ana@example.com",
             password="example-password-123",
             extra="unexpected",
         )

@@ -1,6 +1,6 @@
 import pytest
 
-from tests.conftest import assert_error
+from tests.conftest import CLAVE_VALIDA, assert_error
 
 
 def _crear(client, usuario_id, categoria_id, nombre, frecuencia=3):
@@ -122,7 +122,9 @@ def test_crear_habito_duplicado_mismo_usuario(client, habito):
 
 
 def test_mismo_nombre_en_otro_usuario_es_valido(client, habito):
-    otro = client.post("/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}).json()
+    otro = client.post(
+        "/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl", "password": CLAVE_VALIDA}
+    ).json()
     _crear(client, otro["id"], habito["categoria_id"], "Correr")
 
 
@@ -185,7 +187,9 @@ def test_actualizar_habito_estado_invalido(client, habito):
 @pytest.fixture
 def varios(client, usuario, categoria):
     sueno = client.post("/categorias/", json={"nombre": "Sueño", "descripcion": "x"}).json()
-    otro = client.post("/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}).json()
+    otro = client.post(
+        "/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl", "password": CLAVE_VALIDA}
+    ).json()
     return {
         "usuario": usuario,
         "otro": otro,
