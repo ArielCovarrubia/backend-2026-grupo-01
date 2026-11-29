@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from app.domain.usuario import Usuario
 from app.infrastructure.database import SessionLocal
 from app.infrastructure.mappers.usuario_mapper import usuario_a_dominio, usuario_a_modelo
+from app.infrastructure.models.password_reset_token_model import PasswordResetTokenModel
+from app.infrastructure.models.refresh_token_model import RefreshTokenModel
 from app.infrastructure.models.usuario_model import UsuarioModel
 
 _usuarios: dict[int, Usuario] = {}
@@ -85,6 +87,12 @@ def eliminar(usuario_id: int, db: Session | None = None) -> bool:
         modelo = s.query(UsuarioModel).filter(UsuarioModel.id == usuario_id).first()
         if not modelo:
             return False
+        s.query(RefreshTokenModel).filter(RefreshTokenModel.usuario_id == usuario_id).delete(
+            synchronize_session=False
+        )
+        s.query(PasswordResetTokenModel).filter(
+            PasswordResetTokenModel.usuario_id == usuario_id
+        ).delete(synchronize_session=False)
         s.delete(modelo)
         s.commit()
         return True
