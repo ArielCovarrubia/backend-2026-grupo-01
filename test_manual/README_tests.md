@@ -1,42 +1,36 @@
-# QA & Testing Strategy — Pruebas Manuales Backend
+# Pruebas manuales y control de calidad
 
-Este directorio contiene los artefactos de calidad, suites de prueba manuales y reportes de defectos producidos durante el aseguramiento de calidad (QA) de la API REST del Proyecto Grupal 01.
+Este directorio conserva los casos manuales y el historial unificado de defectos de la API.
 
-**Responsable de QA:** Patricio Salazar
+## Artefactos vigentes
 
----
+- `postman/backend-grupo-01.postman_collection.json`: colección Postman vigente. No se mantiene una copia duplicada en `test_manual/`.
+- `postman/backend-grupo-01.postman_environment.json`: variables para la URL de la API y Mailpit, credenciales de prueba del administrador, credenciales temporales, tokens e IDs generados al ejecutar la colección.
+- `casos_prueba_e5.md`: casos manuales cotejados con las rutas expuestas por OpenAPI.
+- `bugs_found.md`: historial unificado de bugs manuales y de pruebas automatizadas.
 
-## Contenido de la Carpeta
+Configura `admin_email` y `admin_password` con las credenciales de prueba del usuario administrador sembrado. La colección genera un correo único por ejecución, guarda tokens e IDs en el environment y lee el token de recuperación desde Mailpit.
 
-- **`postman_collection.json`**: Colección ejecutable en Postman (Collection v2.1), de principio a fin, ordenada según las relaciones: usuario, categoría, hábito, registro, casos de error (404/409/422) y eliminación. Usa variables de colección (`base_url`, `usuario_id`, `categoria_id`, ...) que se llenan automáticamente.
-- **`bugs_found.md`**: Registro detallado de defectos e incidencias (Defect Tracking Log) identificados durante la ejecución de pruebas REST, especificando comportamiento esperado, comportamiento obtenido, análisis técnico y estado de resolución.
+## Preparación
 
----
-
-## Preparación del Entorno de Pruebas
-
-Para asegurar la ejecución correcta de las suites de prueba, levante el entorno de desarrollo mediante los comandos de entorno virtual o el runner de `uv`:
-
-```bash
-# Opción 1: Vía ejecutable uv (Recomendado)
-uv run uvicorn app.main:app --reload
-
-# Opción 2: Activación previa del entorno virtual
-source .venv/bin/activate    # Linux / macOS
-.venv\Scripts\Activate.ps1   # Windows
-uvicorn app.main:app --reload
-
----
-
-## Pruebas automatizadas (`tests/`)
+Desde la raíz del repositorio:
 
 ```bash
 uv sync --group dev
-uv run pytest
+uv run alembic upgrade head
+uv run python -m app.infrastructure.seeders.seed
+uv run uvicorn app.main:app --reload
 ```
 
-- `conftest.py`: fixtures que vacían los diccionarios en memoria y reinician los contadores de ID antes y después de cada prueba, además de fixtures para crear usuario, categoría, hábito y registro.
-- `test_usuarios.py`, `test_categorias.py`, `test_habitos.py`, `test_registros.py`: CRUD, duplicados (409), fecha futura, IDs inexistentes (404), validaciones (422), filtros, ordenamiento y paginación.
-- `test_cors.py`: preflight y cabeceras CORS para `http://localhost:5173`.
-- `test_persistencia.py`: levanta un servidor real con una base temporal, crea un dato, lo reinicia y verifica que el dato sigue existiendo.
-- `test_bugs_conocidos.py`: pruebas de regresión de los bugs documentados en `bugs_found.md`.
+Para ejecutar la colección, inicia también Mailpit y configura `base_url` y `mailpit_url` en el environment de Postman. Completa `admin_email` y `admin_password` con los valores de `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`. En HTTP local, ajusta `COOKIE_SECURE=false`; en HTTPS conserva `true`.
+
+## Pruebas automatizadas
+
+```bash
+uv run pytest tests/api -q
+uv run pytest -m integration -q
+uv run pytest tests/e2e -m e2e -q
+uv run pytest -q
+```
+
+Las pruebas están organizadas en `tests/api/`, `tests/integration/`, `tests/unit/` y `tests/e2e/`. La suite de persistencia que reinicia un servidor está en `tests/integration/test_persistencia.py`.

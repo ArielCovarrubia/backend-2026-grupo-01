@@ -1,4 +1,5 @@
 import math
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -86,7 +87,10 @@ def listar_por_categoria(categoria_id: int, db: Session | None = None) -> list[H
 def existe_por_categoria(categoria_id: int, db: Session | None = None) -> bool:
     s, close = _get_session(db)
     try:
-        return s.query(HabitoModel.id).filter(HabitoModel.categoria_id == categoria_id).first() is not None
+        return (
+            s.query(HabitoModel.id).filter(HabitoModel.categoria_id == categoria_id).first()
+            is not None
+        )
     finally:
         if close:
             s.close()
@@ -101,7 +105,9 @@ def actualizar(habito_id: int, habito: Habito, db: Session | None = None) -> Hab
         modelo.nombre = habito.nombre
         modelo.frecuencia_semanal = habito.frecuencia_semanal
         modelo.categoria_id = habito.categoria_id
-        modelo.estado = habito.estado.value if hasattr(habito.estado, "value") else str(habito.estado)
+        modelo.estado = (
+            habito.estado.value if hasattr(habito.estado, "value") else str(habito.estado)
+        )
         s.commit()
         s.refresh(modelo)
         return habito_a_dominio(modelo)

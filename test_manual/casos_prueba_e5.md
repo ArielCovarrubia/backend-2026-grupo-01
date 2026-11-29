@@ -1,11 +1,13 @@
 # Casos de prueba obligatorios (Entregable E5)
 
-Fecha de ejecución: 1 de noviembre de 2026, sobre `main` con los repositorios conectados a la base de datos (PR #40).
+Fecha de ejecución histórica: 1 de noviembre de 2026, con los repositorios conectados a la base de datos (PR #40).
 Responsable: Patricio Salazar (Calidad y Pruebas).
 
 Entorno: copia limpia del repositorio (rama `main`), `uv sync --group dev`, migraciones con `uv run alembic upgrade head`, seeders con `uv run python -m app.infrastructure.seeders.seed` y servidor con `uv run uvicorn app.main:app`. Base de datos por defecto: SQLite (`habitos.db`).
 
-Todos los casos se pueden repetir con la colección `postman_collection.json` y con `uv run pytest`.
+Las rutas de este documento se cotejaron con el OpenAPI generado por `app.main` en esta rama. La colección `postman/backend-grupo-01.postman_collection.json` cubre autenticación, permisos, hábitos, registros y recuperación; los casos históricos de CRUD se ejecutan también con `uv run pytest`. Importa `postman/backend-grupo-01.postman_environment.json` y configura `admin_email` y `admin_password` con las credenciales de prueba del administrador sembrado.
+
+Las rutas que requieren autenticación deben enviarse con un bearer token válido. `GET /usuarios/` y los cambios de categorías requieren rol administrador; las operaciones de hábitos y registros deben usar el dueño del recurso o el administrador.
 
 ## Resumen
 
@@ -22,7 +24,7 @@ Todos los casos se pueden repetir con la colección `postman_collection.json` y 
 
 | | Detalle |
 | --- | --- |
-| Solicitudes | `POST /usuarios/`, `GET /usuarios/{id}`, `PUT /usuarios/{id}`, `DELETE /usuarios/{id}` y `GET /usuarios/{id}` (repetido para categorías, hábitos y registros) |
+| Solicitudes | `POST /usuarios/`, `GET /usuarios/{usuario_id}`, `PUT /usuarios/{usuario_id}`, `DELETE /usuarios/{usuario_id}` y `GET /usuarios/{usuario_id}` (repetido para categorías, hábitos y registros) |
 | Entrada | `POST /usuarios/` con `{"name": "Patricio", "email": "psalazar@alu.uct.cl"}`. Luego `PUT` con `{"name": "Patricio Salazar"}` |
 | Resultado esperado | 201 con `id` y `fecha_registro`; 200 con el usuario; 200 con el nombre actualizado; 204 sin cuerpo; 404 al consultar el usuario eliminado |
 | Resultado obtenido | 201 con `id` y `fecha_registro`; 200; 200 con `name` igual a "Patricio Salazar"; 204; 404 con `RESOURCE_NOT_FOUND` |
@@ -72,9 +74,9 @@ Todos los casos se pueden repetir con la colección `postman_collection.json` y 
 
 | | Detalle |
 | --- | --- |
-| Procedimiento | 1. Base nueva con `alembic upgrade head` y seeders. 2. Levantar el servidor. 3. `GET /usuarios/` y `GET /categorias/1`. 4. `POST /usuarios/` con `{"name": "Persistente", "email": "persist@x.cl"}`. 5. Detener el servidor con Ctrl+C. 6. Volver a levantarlo. 7. `GET /usuarios/` |
+| Procedimiento | 1. Base nueva con `alembic upgrade head` y seeders. 2. Levantar el servidor. 3. Con token admin, `GET /usuarios/`; con token autorizado, `GET /categorias/1`. 4. `POST /usuarios/` con `{"name": "Persistente", "email": "persist@x.cl"}`. 5. Detener el servidor. 6. Volver a levantarlo. 7. Con token admin, `GET /usuarios/` |
 | Resultado esperado | Los 3 usuarios del seeder son visibles desde el inicio y, después del reinicio, también sigue apareciendo el usuario "Persistente" |
 | Resultado obtenido | En el paso 3, `GET /usuarios/` devuelve los 3 usuarios del seeder y `GET /categorias/1` responde 200. Tras el reinicio, `GET /usuarios/` devuelve los 4 usuarios, incluido "Persistente" |
 | Estado | Aprobado |
 
-Historial: el 31 de octubre este caso salió reprobado (bug 13), porque los repositorios guardaban los datos en diccionarios en memoria. Se repitió después del PR #40 y pasó. La prueba automatizada `tests/test_persistencia.py` reinicia un servidor real y verifica lo mismo.
+Historial: el 31 de octubre este caso salió reprobado (BUG-13), porque los repositorios guardaban los datos en diccionarios en memoria. Se repitió después del PR #40 y pasó. La prueba automatizada `tests/integration/test_persistencia.py` reinicia un servidor real y verifica lo mismo.

@@ -24,4 +24,3 @@ def habito_a_modelo(entity: Habito) -> HabitoModel:
         estado=entity.estado.value if hasattr(entity.estado, "value") else str(entity.estado),
         fecha_creacion=entity.fecha_creacion,
     )
-

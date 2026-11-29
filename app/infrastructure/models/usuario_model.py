@@ -1,7 +1,10 @@
 from datetime import datetime
+
 from sqlalchemy import Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
+
 from app.infrastructure.database import Base
+
 
 class UsuarioModel(Base):
     __tablename__ = "usuarios"

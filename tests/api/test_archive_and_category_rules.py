@@ -49,9 +49,7 @@ def test_category_with_archived_habits_cannot_be_deleted(
 
 
 @pytest.mark.api
-def test_category_with_active_habits_cannot_be_deleted(
-    client_sin_login, session, user, admin_user
-):
+def test_category_with_active_habits_cannot_be_deleted(client_sin_login, session, user, admin_user):
     category = create_category(session, "Active habit category")
     create_habit(session, user.id, category.id)
 
@@ -91,7 +89,6 @@ def test_archived_habit_can_be_unarchived(client_sin_login, session, user):
     assert response.json()["estado"] == "ACTIVO"
 
 
-
 @pytest.mark.api
 def test_active_habit_cannot_be_unarchived_again(client_sin_login, session, user):
     category = create_category(session, "Already active category")
@@ -105,9 +102,7 @@ def test_active_habit_cannot_be_unarchived_again(client_sin_login, session, user
 
 
 @pytest.mark.api
-def test_habit_of_inactive_category_cannot_be_unarchived(
-    client_sin_login, session, user
-):
+def test_habit_of_inactive_category_cannot_be_unarchived(client_sin_login, session, user):
     from app.application.services.categoria_service import actualizar_categoria
     from app.application.services.habito_service import eliminar_habito
 
@@ -141,17 +136,13 @@ def test_inactive_category_can_be_activated(client_sin_login, session, admin_use
 
 @pytest.mark.api
 def test_activating_missing_category_returns_not_found(client_sin_login, admin_user):
-    response = client_sin_login.post(
-        "/categorias/9999/activar", headers=headers_for(admin_user.id)
-    )
+    response = client_sin_login.post("/categorias/9999/activar", headers=headers_for(admin_user.id))
 
     assert response.status_code == 404
 
 
 @pytest.mark.api
-def test_user_cannot_unarchive_another_users_habit(
-    client_sin_login, session, user, create_user
-):
+def test_user_cannot_unarchive_another_users_habit(client_sin_login, session, user, create_user):
     from app.application.services.habito_service import eliminar_habito
 
     other_user = create_user(email="other-owner@x.cl")

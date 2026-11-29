@@ -1,11 +1,12 @@
 from datetime import date
+
 from sqlalchemy.orm import Session
 
 from app.domain.registro_habito import RegistroHabito
 from app.infrastructure.database import SessionLocal
 from app.infrastructure.mappers.registro_mapper import registro_a_dominio, registro_a_modelo
-from app.infrastructure.models.registro_model import RegistroHabitoModel
 from app.infrastructure.models.habito_model import HabitoModel
+from app.infrastructure.models.registro_model import RegistroHabitoModel
 
 _registros: dict[int, RegistroHabito] = {}
 _contador_id = 0
@@ -101,7 +102,9 @@ def existe_registro_en_fecha(habito_id: int, fecha: date, db: Session | None = N
             s.close()
 
 
-def actualizar(registro_id: int, registro: RegistroHabito, db: Session | None = None) -> RegistroHabito | None:
+def actualizar(
+    registro_id: int, registro: RegistroHabito, db: Session | None = None
+) -> RegistroHabito | None:
     s, close = _get_session(db)
     try:
         modelo = s.query(RegistroHabitoModel).filter(RegistroHabitoModel.id == registro_id).first()
@@ -141,7 +144,10 @@ def eliminar(registro_id: int, db: Session | None = None) -> bool:
 def existe(registro_id: int, db: Session | None = None) -> bool:
     s, close = _get_session(db)
     try:
-        return s.query(RegistroHabitoModel.id).filter(RegistroHabitoModel.id == registro_id).first() is not None
+        return (
+            s.query(RegistroHabitoModel.id).filter(RegistroHabitoModel.id == registro_id).first()
+            is not None
+        )
     finally:
         if close:
             s.close()

@@ -1,11 +1,16 @@
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
+
 from sqlalchemy.orm import Session
 
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, ReglaNegocioError
 from app.domain.habito import EstadoHabito
 from app.domain.registro_habito import RegistroHabito
-from app.infrastructure.repositories import habito_repository, registro_repository, usuario_repository
+from app.infrastructure.repositories import (
+    habito_repository,
+    registro_repository,
+    usuario_repository,
+)
 
 
 def crear_registro_habito(

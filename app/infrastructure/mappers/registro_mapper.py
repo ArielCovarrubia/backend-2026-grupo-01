@@ -24,4 +24,3 @@ def registro_a_modelo(entity: RegistroHabito) -> RegistroHabitoModel:
         nota=entity.nota,
         creado_en=entity.creado_en,
     )
-

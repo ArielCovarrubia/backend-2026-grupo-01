@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, Path, status
 from sqlalchemy.orm import Session
 
-from app.application.services import registro_service
+from app.application.services import habito_service, registro_service
 from app.presentation.dependencies import get_db, get_usuario_actual, require_owner_or_admin
-from app.application.services import habito_service
 from app.presentation.schemas.registro_schema import (
     RegistroHabitoCreate,
     RegistroHabitoResponse,
@@ -29,7 +28,11 @@ router = APIRouter(
         409: {"description": "Ya existe un registro para esta fecha."},
     },
 )
-def crear_registro_habito(datos: RegistroHabitoCreate, db: Session = Depends(get_db), usuario_actual=Depends(get_usuario_actual)):
+def crear_registro_habito(
+    datos: RegistroHabitoCreate,
+    db: Session = Depends(get_db),
+    usuario_actual=Depends(get_usuario_actual),
+):
     habito = habito_service.obtener_habito(datos.habito_id, db=db)
     require_owner_or_admin(usuario_actual, habito.usuario_id)
     return registro_service.crear_registro_habito(
@@ -51,7 +54,9 @@ def crear_registro_habito(datos: RegistroHabitoCreate, db: Session = Depends(get
         200: {"description": "Listado de registros obtenido correctamente."},
     },
 )
-def listar_registros_habito(db: Session = Depends(get_db), usuario_actual=Depends(get_usuario_actual)):
+def listar_registros_habito(
+    db: Session = Depends(get_db), usuario_actual=Depends(get_usuario_actual)
+):
     if usuario_actual.role == "admin":
         return registro_service.listar_registros_habito(db=db)
     return registro_service.listar_registros_habito(usuario_id=usuario_actual.id, db=db)

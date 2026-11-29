@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.domain.habito import EstadoHabito
+from app.presentation.schemas.common import normalizar_espacios
 
 
 class HabitoCreate(BaseModel):
@@ -24,6 +25,11 @@ class HabitoCreate(BaseModel):
     nombre: str = Field(..., min_length=3, max_length=50)
     frecuencia_semanal: int = Field(..., ge=1, le=7)
 
+    @field_validator("nombre", mode="before")
+    @classmethod
+    def normalizar_nombre(cls, value: str) -> str:
+        return normalizar_espacios(value)
+
 
 class HabitoUpdate(BaseModel):
     model_config = ConfigDict(
@@ -35,6 +41,11 @@ class HabitoUpdate(BaseModel):
     frecuencia_semanal: int | None = Field(default=None, ge=1, le=7)
     categoria_id: int | None = Field(default=None, ge=1)
     estado: EstadoHabito | None = None
+
+    @field_validator("nombre", mode="before")
+    @classmethod
+    def normalizar_nombre(cls, value: str | None) -> str | None:
+        return normalizar_espacios(value) if value is not None else None
 
 
 class HabitoResponse(BaseModel):
@@ -93,4 +104,3 @@ class HabitoPaginadoResponse(BaseModel):
     pagina: int
     limite: int
     total_paginas: int
-

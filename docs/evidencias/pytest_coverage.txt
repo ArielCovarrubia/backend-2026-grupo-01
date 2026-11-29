@@ -1,0 +1,79 @@
+Commit SHA: abea5eb3449e60620d163a7d3681801b5a1abd59
+Command: /home/pato/.local/bin/uv run pytest --cov=app -q
+Exit code: 0
+
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+..........................................................sss.x......... [ 87%]
+................................                                         [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /home/pato/Documents/Visual/backend-2026-grupo-01/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.10-final-0 _______________
+
+Name                                                      Stmts   Miss  Cover   Missing
+---------------------------------------------------------------------------------------
+app/application/services/__init__.py                          2      0   100%
+app/application/services/auth_service.py                     58      9    84%   80-81, 104-108, 134-135
+app/application/services/categoria_service.py                49      1    98%   69
+app/application/services/habito_service.py                   80      5    94%   120, 123, 141, 153, 162
+app/application/services/health_service.py                    4      0   100%
+app/application/services/registro_service.py                 49      5    90%   26, 31, 59, 81, 98
+app/application/services/usuario_service.py                  40      0   100%
+app/domain/categoria.py                                       9      0   100%
+app/domain/exceptions.py                                     18      0   100%
+app/domain/habito.py                                         20      1    95%   33
+app/domain/registro_habito.py                                 9      1    89%   22
+app/domain/usuario.py                                        32      0   100%
+app/infrastructure/database.py                               20      6    70%   18-22, 29-30
+app/infrastructure/mappers/__init__.py                        5      0   100%
+app/infrastructure/mappers/categoria_mapper.py                6      0   100%
+app/infrastructure/mappers/habito_mapper.py                   6      0   100%
+app/infrastructure/mappers/registro_mapper.py                 6      0   100%
+app/infrastructure/mappers/usuario_mapper.py                  6      0   100%
+app/infrastructure/models/__init__.py                         7      0   100%
+app/infrastructure/models/categoria_model.py                 11      0   100%
+app/infrastructure/models/habito_model.py                    16      0   100%
+app/infrastructure/models/password_reset_token_model.py       9      0   100%
+app/infrastructure/models/refresh_token_model.py             12      0   100%
+app/infrastructure/models/registro_model.py                  14      0   100%
+app/infrastructure/models/usuario_model.py                   17      0   100%
+app/infrastructure/repositories/__init__.py                   2      0   100%
+app/infrastructure/repositories/auth_repository.py           58     11    81%   40, 61-62, 78-91, 137-138
+app/infrastructure/repositories/categoria_repository.py      93     29    69%   16, 27-29, 32, 42, 46-57, 67, 80, 84-91, 101, 110-112, 115, 123, 127-129, 132
+app/infrastructure/repositories/habito_repository.py        119     44    63%   18, 29-31, 34, 38-44, 54, 69, 73-84, 96, 104, 114-116, 119, 123-136, 140-145, 188
+app/infrastructure/repositories/registro_repository.py       97     35    64%   18, 29-31, 34, 44, 48-60, 70, 74-85, 102, 112, 119-121, 124, 132, 136-138, 141, 145-153
+app/infrastructure/repositories/usuario_repository.py        95     19    80%   18, 29-31, 34, 44, 54, 62, 76-78, 81, 89, 99-101, 104, 113, 128
+app/infrastructure/security/__init__.py                       0      0   100%
+app/infrastructure/security/email.py                         15      1    93%   23
+app/infrastructure/security/passwords.py                      8      1    88%   12
+app/infrastructure/security/tokens.py                        26      1    96%   13
+app/infrastructure/seeders/__init__.py                        2      0   100%
+app/infrastructure/seeders/seed.py                           84      5    94%   169-173
+app/main.py                                                  71      3    96%   96, 110, 124
+app/presentation/dependencies.py                             29      4    86%   28-30, 32
+app/presentation/routers/__init__.py                          2      0   100%
+app/presentation/routers/auth.py                             63      8    87%   56-62, 78
+app/presentation/routers/categorias.py                       24      0   100%
+app/presentation/routers/habitos.py                          38      1    97%   81
+app/presentation/routers/health.py                           11      0   100%
+app/presentation/routers/registros.py                        34      1    97%   62
+app/presentation/routers/usuarios.py                         26      0   100%
+app/presentation/schemas/__init__.py                          5      0   100%
+app/presentation/schemas/auth_schema.py                      21      0   100%
+app/presentation/schemas/categoria_schema.py                 23      0   100%
+app/presentation/schemas/common.py                            2      0   100%
+app/presentation/schemas/habito_schema.py                    27      0   100%
+app/presentation/schemas/health_schema.py                     2      0   100%
+app/presentation/schemas/registro_schema.py                  17      0   100%
+app/presentation/schemas/usuario_schema.py                   34      0   100%
+app/presentation/security/__init__.py                         0      0   100%
+app/presentation/security/cookies.py                         10      0   100%
+---------------------------------------------------------------------------------------
+TOTAL                                                      1543    191    88%
+Required test coverage of 85.0% reached. Total coverage: 87.62%
+244 passed, 3 skipped, 1 xfailed, 1 warning in 192.29s (0:03:12)

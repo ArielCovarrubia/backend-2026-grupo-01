@@ -1,5 +1,5 @@
 import importlib
-from datetime import timedelta
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -53,12 +53,32 @@ def test_tampered_jwt_signature_raises_token_invalido():
         decode_token(tampered, "access")
 
 
-def test_expired_token_raises_token_invalido():
-    from app.infrastructure.security.tokens import decode_token, encode_token
+def test_expired_token_raises_token_invalido(monkeypatch):
+    import jwt
+    import jwt.api_jwt
 
-    expired = encode_token(1, "access", timedelta(seconds=-1))
+    import app.infrastructure.security.tokens as token_module
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            now = datetime(2026, 11, 29, 12, tzinfo=UTC)
+            return now if tz else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(jwt.api_jwt, "datetime", FrozenDateTime)
+    expired = jwt.encode(
+        {
+            "sub": "1",
+            "type": "access",
+            "iat": int(datetime(2026, 11, 29, 12, tzinfo=UTC).timestamp()),
+            "exp": int(datetime(2026, 11, 29, 11, tzinfo=UTC).timestamp()),
+            "jti": "fixed-test-id",
+        },
+        token_module.SECRET_KEY,
+        algorithm=token_module.ALGORITHM,
+    )
     with pytest.raises(TokenInvalido):
-        decode_token(expired, "access")
+        token_module.decode_token(expired, "access")
 
 
 def test_access_token_is_rejected_as_reset_token():

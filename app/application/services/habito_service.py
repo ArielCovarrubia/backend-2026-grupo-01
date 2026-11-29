@@ -2,7 +2,11 @@ from sqlalchemy.orm import Session
 
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, ReglaNegocioError
 from app.domain.habito import EstadoHabito, Habito
-from app.infrastructure.repositories import categoria_repository, habito_repository, usuario_repository
+from app.infrastructure.repositories import (
+    categoria_repository,
+    habito_repository,
+    usuario_repository,
+)
 
 
 def crear_habito(
@@ -48,7 +52,9 @@ def listar_habitos_paginado(
     tamano_pagina: int | None = None,
     db: Session | None = None,
 ) -> dict:
-    cant_limite = limite if limite is not None else (tamano_pagina if tamano_pagina is not None else 10)
+    cant_limite = (
+        limite if limite is not None else (tamano_pagina if tamano_pagina is not None else 10)
+    )
     criterio_orden = ordenar_por or orden or "nombre"
 
     if pagina < 1:
@@ -118,7 +124,9 @@ def actualizar_habito(
 
     if "nombre" in campos_modificados and nombre is not None:
         habitos_usuario = habito_repository.listar_por_usuario(habito.usuario_id, db=db)
-        if any(h.nombre.casefold() == nombre.casefold() and h.id != habito_id for h in habitos_usuario):
+        if any(
+            h.nombre.casefold() == nombre.casefold() and h.id != habito_id for h in habitos_usuario
+        ):
             raise ConflictoError("El hábito con este nombre ya existe para este usuario.")
         habito.nombre = nombre
 

@@ -74,12 +74,8 @@ def _leer_cuenta(
 
 
 def _leer_cuentas(entorno: Mapping[str, str]) -> tuple[CuentaSemilla, CuentaSemilla]:
-    admin = _leer_cuenta(
-        entorno, "SEED_ADMIN", "Administrador Demo", "admin@example.com", "admin"
-    )
-    usuario = _leer_cuenta(
-        entorno, "SEED_USER", "Usuario Demo", "demo@example.com", "usuario"
-    )
+    admin = _leer_cuenta(entorno, "SEED_ADMIN", "Administrador Demo", "admin@example.com", "admin")
+    usuario = _leer_cuenta(entorno, "SEED_USER", "Usuario Demo", "demo@example.com", "usuario")
     if admin.email == usuario.email:
         raise SemillaError("Las cuentas de demostración necesitan correos distintos.")
     return admin, usuario
@@ -113,9 +109,7 @@ def _obtener_o_crear_categoria(nombre: str, db: Session) -> Categoria:
     return categoria_repository.guardar(categoria, db=db)
 
 
-def _crear_registro(
-    habito_id: int, semilla: HabitoSemilla, fecha: date, db: Session
-) -> None:
+def _crear_registro(habito_id: int, semilla: HabitoSemilla, fecha: date, db: Session) -> None:
     registro = RegistroHabito(
         id=0,
         habito_id=habito_id,
@@ -159,16 +153,12 @@ def _sembrar(cuentas: tuple[CuentaSemilla, CuentaSemilla], db: Session) -> None:
     usuario_existente = _buscar_cuenta(cuenta_usuario, db)
     admin = admin_existente or _crear_cuenta(cuenta_admin, db)
     usuario = usuario_existente or _crear_cuenta(cuenta_usuario, db)
-    categorias = {
-        nombre: _obtener_o_crear_categoria(nombre, db) for nombre in CATEGORIAS
-    }
+    categorias = {nombre: _obtener_o_crear_categoria(nombre, db) for nombre in CATEGORIAS}
     _sembrar_habitos(admin, HABITOS_ADMIN, categorias, db)
     _sembrar_habitos(usuario, HABITOS_USUARIO, categorias, db)
 
 
-def ejecutar_seeders(
-    db: Session | None = None, entorno: Mapping[str, str] | None = None
-) -> None:
+def ejecutar_seeders(db: Session | None = None, entorno: Mapping[str, str] | None = None) -> None:
     cuentas = _leer_cuentas(os.environ if entorno is None else entorno)
     # Una sesión recibida desde fuera la cierra quien la creó
     with SessionLocal() if db is None else nullcontext(db) as sesion:

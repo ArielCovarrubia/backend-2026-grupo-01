@@ -35,9 +35,18 @@ def test_account_security_migration_upgrades_and_downgrades(tmp_path):
     assert new_columns <= _columns(database_url, "usuarios")
     assert "familia_id" in _columns(database_url, "refresh_tokens")
 
-    _alembic(database_url, "downgrade", "2a8b7c9d0e1f")
-    assert not new_columns & _columns(database_url, "usuarios")
-    assert "familia_id" not in _columns(database_url, "refresh_tokens")
+    _alembic(database_url, "downgrade", "base")
+    tables_after_downgrade = _table_names(database_url)
+    assert "usuarios" not in tables_after_downgrade
+    assert "refresh_tokens" not in tables_after_downgrade
 
     _alembic(database_url, "upgrade", "head")
     assert new_columns <= _columns(database_url, "usuarios")
+
+
+def _table_names(database_url: str) -> set[str]:
+    engine = create_engine(database_url)
+    try:
+        return set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()

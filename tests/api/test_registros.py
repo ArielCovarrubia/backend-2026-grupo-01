@@ -8,9 +8,7 @@ def _body(habito_id, fecha, **extra):
 
 
 def test_crear_registro(client, habito, ayer):
-    r = client.post(
-        "/registros/", json=_body(habito["id"], ayer, valor_medido=30.5, nota="30 min")
-    )
+    r = client.post("/registros/", json=_body(habito["id"], ayer, valor_medido=30.5, nota="30 min"))
     assert r.status_code == 201
     cuerpo = r.json()
     assert cuerpo["id"] == 1
@@ -84,9 +82,7 @@ def test_actualizacion_no_acepta_valor_medido_no_finito(client, registro, valor)
 
 def test_registro_duplicado_misma_fecha(client, habito, ayer):
     assert client.post("/registros/", json=_body(habito["id"], ayer)).status_code == 201
-    assert_error(
-        client.post("/registros/", json=_body(habito["id"], ayer)), 409, "CONFLICT"
-    )
+    assert_error(client.post("/registros/", json=_body(habito["id"], ayer)), 409, "CONFLICT")
 
 
 def test_misma_fecha_en_otro_habito_es_valida(client, habito, ayer):
@@ -104,9 +100,7 @@ def test_misma_fecha_en_otro_habito_es_valida(client, habito, ayer):
 
 
 def test_registro_habito_inexistente(client, ayer):
-    assert_error(
-        client.post("/registros/", json=_body(999, ayer)), 404, "RESOURCE_NOT_FOUND"
-    )
+    assert_error(client.post("/registros/", json=_body(999, ayer)), 404, "RESOURCE_NOT_FOUND")
 
 
 @pytest.mark.parametrize("metodo", ["get", "delete"])

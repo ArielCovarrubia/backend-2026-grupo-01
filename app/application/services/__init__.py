@@ -11,4 +11,3 @@ __all__ = [
     "registro_service",
     "usuario_service",
 ]
-
