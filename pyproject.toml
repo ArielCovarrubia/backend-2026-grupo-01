@@ -42,6 +42,7 @@ filterwarnings = ["ignore::DeprecationWarning"]
 markers = [
     "integration: tests that use persistent database behavior",
     "api: end-to-end API tests",
+    "e2e: external HTTP tests against a running deployment",
 ]
 
 [tool.coverage.run]
