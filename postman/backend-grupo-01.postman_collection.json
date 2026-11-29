@@ -1,115 +1,739 @@
 {
   "info": {
-    "_postman_id": "93cb4837-6760-4c80-8be8-91c645c6e7bd",
-    "name": "Backend Grupo 01 Habits API",
-    "description": "QA requests for authentication, habits, categories, records, and health checks.",
+    "_postman_id": "24eb5838-6264-4e98-b72c-4db204c1b80a",
+    "name": "Backend Grupo 01 API",
+    "description": "Colección QA secuencial de autenticación, permisos, hábitos, registros y recuperación con Mailpit. Configure las credenciales del administrador en el environment.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    { "key": "base_url", "value": "http://localhost:8000" },
-    { "key": "access_token", "value": "" },
-    { "key": "refresh_token", "value": "" },
-    { "key": "reset_token", "value": "" },
-    { "key": "user_id", "value": "1" },
-    { "key": "habit_id", "value": "1" },
-    { "key": "category_id", "value": "1" },
-    { "key": "record_id", "value": "1" }
-  ],
   "item": [
     {
-      "name": "Register",
+      "name": "01 Register unique user",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ana Example\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"example-password-123\"\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{base_url}}/usuarios/"
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/usuarios/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{user_name}}\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
-      "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.environment.set('test_email', 'qa+' + Date.now() + '@x.cl');"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('registration returns 201', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.environment.set('user_id', pm.response.json().id);"] } }]
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const run = Date.now().toString();",
+              "pm.environment.set('run_id', run);",
+              "pm.environment.set('user_email', 'qa+' + run + '@example.com');",
+              "pm.environment.set('user_name', 'QA User ' + run);",
+              "pm.environment.set('category_name', 'QA Category ' + run);",
+              "pm.environment.set('habit_name', 'QA Habit ' + run);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set('user_id', String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Login",
+      "name": "02 Login as registered user",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"example-password-123\"\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{base_url}}/auth/login"
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('login returns 200', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) pm.environment.set('access_token', pm.response.json().access_token);", "if (pm.cookies.get('refresh_token')) pm.environment.set('refresh_token', pm.cookies.get('refresh_token'));"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.environment.set('user_access_token', pm.response.json().access_token);",
+              "const cookie = pm.response.cookies.get('refresh_token');",
+              "if (cookie) pm.environment.set('user_refresh_token', cookie);",
+              "pm.test('login provides access and refresh tokens', function () { pm.expect(pm.environment.get('user_access_token')).to.be.a('string').and.not.empty; pm.expect(pm.environment.get('user_refresh_token')).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Refresh",
-      "request": { "method": "POST", "header": [], "url": "{{base_url}}/auth/refresh" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('refresh returns 200', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) pm.environment.set('access_token', pm.response.json().access_token);"] } }]
+      "name": "03 Current user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('current user matches registered email', function () { pm.expect(pm.response.json().email).to.eql(pm.environment.get('user_email')); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Logout",
-      "request": { "method": "POST", "header": [], "url": "{{base_url}}/auth/logout" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('logout returns 204', function () { pm.response.to.have.status(204); });"] } }]
+      "name": "04 Unauthenticated request returns 401",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/categorias/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Logout all sessions",
-      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/auth/logout-todos" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('logout all returns 204', function () { pm.response.to.have.status(204); });"] } }]
-    },
-    {
-      "name": "Current user",
-      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/auth/me" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('current user returns 200', function () { pm.response.to.have.status(200); });"] } }]
-    },
-    {
-      "name": "Request password recovery",
+      "name": "05 Regular user cannot create category",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\"\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{base_url}}/auth/forgot-password"
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/categorias/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{category_name}}\",\n  \"descripcion\": \"Permission check\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('recovery request returns 200', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200 && pm.response.json().token) pm.environment.set('reset_token', pm.response.json().token);"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Reset password",
+      "name": "06 Rotate refresh token",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"password\": \"new-password-123\"\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{base_url}}/auth/reset-password"
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "refresh_token={{user_refresh_token}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/refresh"
       },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('password reset returns 200', function () { pm.response.to.have.status(200); });"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.environment.set('user_access_token', pm.response.json().access_token);",
+              "const cookie = pm.response.cookies.get('refresh_token');",
+              "if (cookie) pm.environment.set('user_refresh_token', cookie);",
+              "pm.test('refresh token cookie was rotated', function () { pm.expect(pm.environment.get('user_refresh_token')).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "List habits",
-      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/habitos/" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('habits return 200', function () { pm.response.to.have.status(200); });"] } }]
+      "name": "07 Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "refresh_token={{user_refresh_token}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "List categories",
-      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/categorias/" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('categories return 200', function () { pm.response.to.have.status(200); });"] } }]
+      "name": "08 Revoked refresh token is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "refresh_token={{user_refresh_token}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/refresh"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "List records",
-      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/registros/" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('records return 200', function () { pm.response.to.have.status(200); });"] } }]
+      "name": "09 Login as seeded admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.environment.set('admin_access_token', pm.response.json().access_token);",
+              "pm.test('admin access token is present', function () { pm.expect(pm.environment.get('admin_access_token')).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Unarchive habit",
-      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/habitos/{{habit_id}}/desarchivar" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('unarchive returns 200', function () { pm.response.to.have.status(200); });"] } }]
+      "name": "10 Admin creates category",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/categorias/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{category_name}}\",\n  \"descripcion\": \"Postman QA category\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set('category_id', String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Activate category",
-      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/categorias/{{category_id}}/activar" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('category activation returns 200', function () { pm.response.to.have.status(200); });"] } }]
+      "name": "11 User creates habit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/habitos/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoria_id\": \"{{category_id}}\",\n  \"nombre\": \"{{habit_name}}\",\n  \"frecuencia_semanal\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set('habit_id', String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Delete category",
-      "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }], "url": "{{base_url}}/categorias/{{category_id}}" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('category deletion returns 204', function () { pm.response.to.have.status(204); });"] } }]
+      "name": "12 User creates habit record",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/registros/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"habito_id\": \"{{habit_id}}\",\n  \"fecha_registro\": \"{{record_date}}\",\n  \"completado\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const date = new Date();",
+              "date.setDate(date.getDate() - 1);",
+              "pm.environment.set('record_date', date.toISOString().slice(0, 10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set('record_id', String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Health check",
-      "request": { "method": "GET", "header": [], "url": "{{base_url}}/health" },
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('health returns 200', function () { pm.response.to.have.status(200); });"] } }]
+      "name": "13 List habits with filters and pagination",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/habitos/?estado=ACTIVO&pagina=1&limite=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('response has paginated items', function () { pm.expect(pm.response.json().items).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 List records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/registros/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Request recovery for existing user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/forgot-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.environment.set('forgot_response', JSON.stringify(pm.response.json()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Request recovery for unknown user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/forgot-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"missing-{{run_id}}@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('known and unknown emails receive same response', function () { pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.environment.get('forgot_response')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Find recovery email in Mailpit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{mailpit_url}}/api/v1/search?query=to%3A{{user_email}}&start=0&limit=10",
+          "host": [
+            "{{mailpit_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "query",
+              "value": "to:{{user_email}}"
+            },
+            {
+              "key": "start",
+              "value": "0"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Mailpit returned a recovery message', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().messages).to.be.an('array').that.is.not.empty; });",
+              "if (pm.response.code === 200 && pm.response.json().messages.length) pm.environment.set('mailpit_message_id', pm.response.json().messages[0].ID);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Read recovery token from Mailpit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{mailpit_url}}/api/v1/message/{{mailpit_message_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "const content = pm.response.json().Text || '';",
+              "const match = content.match(/token=([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)/);",
+              "pm.test('recovery email contains a JWT token', function () { pm.expect(match).to.not.be.null; });",
+              "if (match) pm.environment.set('reset_token', match[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Reset password with email token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/reset-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"password\": \"{{new_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Reject reuse of reset token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/reset-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"password\": \"{{new_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Old access token is invalid after recovery",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Login with new password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{new_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.environment.set('user_access_token', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
