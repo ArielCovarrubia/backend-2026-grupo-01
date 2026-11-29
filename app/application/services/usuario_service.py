@@ -9,7 +9,7 @@ from app.infrastructure.repositories import habito_repository, usuario_repositor
 def crear_usuario(
     name: str,
     email: str,
-    password: str | None = None,
+    password: str,
     db: Session | None = None,
 ) -> Usuario:
     usuario_existente = usuario_repository.obtener_por_email(email, db=db)
@@ -20,7 +20,7 @@ def crear_usuario(
         id=0,
         name=name,
         email=email,
-        password_hash=hash_password(password) if password else None,
+        password_hash=hash_password(password),
     )
     return usuario_repository.guardar(usuario, db=db)
 

@@ -29,11 +29,3 @@ class AuthMeResponse(BaseModel):
     email: EmailStr = Field(max_length=100)
     zona_horaria: str
     role: str
-
-
-class RegistroDTO(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
-
-    name: str = Field(..., min_length=2, max_length=60)
-    email: EmailStr = Field(max_length=100)
-    password: str = Field(..., min_length=12, max_length=128)
