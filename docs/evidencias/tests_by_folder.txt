@@ -1,0 +1,38 @@
+Commit SHA: abea5eb3449e60620d163a7d3681801b5a1abd59
+Command: uv run pytest --collect-only -q per test folder
+
+tests/api/ (202 collected test cases; 12 files)
+  tests/api/test_archive_and_category_rules.py
+  tests/api/test_auth_authorization.py
+  tests/api/test_auth_flows.py
+  tests/api/test_bugs_conocidos.py
+  tests/api/test_categorias.py
+  tests/api/test_cors.py
+  tests/api/test_habitos.py
+  tests/api/test_health.py
+  tests/api/test_openapi.py
+  tests/api/test_registros.py
+  tests/api/test_usuarios.py
+  tests/api/test_validations.py
+
+tests/integration/ (23 collected test cases; 7 files)
+  tests/integration/test_account_state_persistence.py
+  tests/integration/test_auth_service_persistence.py
+  tests/integration/test_data_integrity.py
+  tests/integration/test_migrations.py
+  tests/integration/test_persistencia.py
+  tests/integration/test_seeders.py
+  tests/integration/test_user_auth_persistence.py
+
+tests/unit/ (20 collected test cases; 6 files)
+  tests/unit/test_auth_security.py
+  tests/unit/test_auth_service.py
+  tests/unit/test_habito_domain.py
+  tests/unit/test_login_flow.py
+  tests/unit/test_permissions.py
+  tests/unit/test_registro_service.py
+
+tests/e2e/ (3 collected test cases; 3 files)
+  tests/e2e/test_access_and_habit_flow.py
+  tests/e2e/test_password_recovery.py
+  tests/e2e/test_permissions.py

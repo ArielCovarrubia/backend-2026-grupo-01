@@ -1,0 +1,10 @@
+Commit SHA: abea5eb3449e60620d163a7d3681801b5a1abd59
+Command: /home/pato/.local/bin/uv run alembic upgrade head
+Exit code: 0
+
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 858f8ea721e0, initial schema generation
+INFO  [alembic.runtime.migration] Running upgrade 858f8ea721e0 -> 011c3555b77c, add password_hash to usuarios
+INFO  [alembic.runtime.migration] Running upgrade 011c3555b77c -> 2a8b7c9d0e1f, add roles, refresh sessions and password reset tokens
+INFO  [alembic.runtime.migration] Running upgrade 2a8b7c9d0e1f -> 7c1f4a2b9d3e, add account lockout, token version and refresh token family
