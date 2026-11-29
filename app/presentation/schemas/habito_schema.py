@@ -7,11 +7,11 @@ from app.domain.habito import EstadoHabito
 
 class HabitoCreate(BaseModel):
     model_config = ConfigDict(
+        extra="forbid",
         str_strip_whitespace=True,
         json_schema_extra={
             "examples": [
                 {
-                    "usuario_id": 1,
                     "categoria_id": 1,
                     "nombre": "Dormir 8 horas",
                     "frecuencia_semanal": 7,
@@ -20,7 +20,6 @@ class HabitoCreate(BaseModel):
         },
     )
 
-    usuario_id: int = Field(..., ge=1)
     categoria_id: int = Field(..., ge=1)
     nombre: str = Field(..., min_length=3, max_length=50)
     frecuencia_semanal: int = Field(..., ge=1, le=7)

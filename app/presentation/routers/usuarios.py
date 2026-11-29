@@ -28,7 +28,12 @@ router = APIRouter(
     },
 )
 def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
-    return usuario_service.crear_usuario(datos, db=db)
+    return usuario_service.crear_usuario(
+        name=datos.name,
+        email=str(datos.email),
+        password=datos.password,
+        db=db,
+    )
 
 
 @router.get(
@@ -83,7 +88,14 @@ def actualizar_usuario(
     usuario_actual=Depends(get_usuario_actual),
 ):
     require_owner_or_admin(usuario_actual, usuario_id)
-    return usuario_service.actualizar_usuario(usuario_id, datos, db=db)
+    return usuario_service.actualizar_usuario(
+        usuario_id,
+        campos_modificados=datos.model_fields_set,
+        name=datos.name,
+        email=str(datos.email) if datos.email is not None else None,
+        zona_horaria=datos.zona_horaria,
+        db=db,
+    )
 
 
 @router.delete(

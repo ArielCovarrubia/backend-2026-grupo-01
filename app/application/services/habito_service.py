@@ -3,30 +3,35 @@ from sqlalchemy.orm import Session
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, ReglaNegocioError
 from app.domain.habito import EstadoHabito, Habito
 from app.infrastructure.repositories import categoria_repository, habito_repository, usuario_repository
-from app.presentation.schemas.habito_schema import HabitoCreate, HabitoUpdate
 
 
-def crear_habito(datos: HabitoCreate, db: Session | None = None) -> Habito:
-    if not usuario_repository.existe(datos.usuario_id, db=db):
+def crear_habito(
+    usuario_id: int,
+    categoria_id: int,
+    nombre: str,
+    frecuencia_semanal: int,
+    db: Session | None = None,
+) -> Habito:
+    if not usuario_repository.existe(usuario_id, db=db):
         raise RecursoNoEncontradoError("Usuario no encontrado.")
 
-    categoria = categoria_repository.obtener(datos.categoria_id, db=db)
+    categoria = categoria_repository.obtener(categoria_id, db=db)
     if categoria is None:
         raise RecursoNoEncontradoError("Categoría no encontrada.")
 
     if not categoria.activa:
         raise ReglaNegocioError("No se puede asociar un hábito a una categoría inactiva.")
 
-    habitos_usuario = habito_repository.listar_por_usuario(datos.usuario_id, db=db)
-    if any(h.nombre.casefold() == datos.nombre.casefold() for h in habitos_usuario):
+    habitos_usuario = habito_repository.listar_por_usuario(usuario_id, db=db)
+    if any(h.nombre.casefold() == nombre.casefold() for h in habitos_usuario):
         raise ConflictoError("El hábito con este nombre ya existe para este usuario.")
 
     habito = Habito(
         id=0,
-        usuario_id=datos.usuario_id,
-        categoria_id=datos.categoria_id,
-        nombre=datos.nombre,
-        frecuencia_semanal=datos.frecuencia_semanal,
+        usuario_id=usuario_id,
+        categoria_id=categoria_id,
+        nombre=nombre,
+        frecuencia_semanal=frecuencia_semanal,
     )
     return habito_repository.guardar(habito, db=db)
 
@@ -94,7 +99,16 @@ def obtener_habito(habito_id: int, db: Session | None = None) -> Habito:
     return habito
 
 
-def actualizar_habito(habito_id: int, datos: HabitoUpdate, db: Session | None = None) -> Habito:
+def actualizar_habito(
+    habito_id: int,
+    *,
+    campos_modificados: set[str],
+    nombre: str | None = None,
+    frecuencia_semanal: int | None = None,
+    categoria_id: int | None = None,
+    estado: EstadoHabito | None = None,
+    db: Session | None = None,
+) -> Habito:
     habito = habito_repository.obtener(habito_id, db=db)
     if habito is None:
         raise RecursoNoEncontradoError("Hábito no encontrado.")
@@ -102,26 +116,25 @@ def actualizar_habito(habito_id: int, datos: HabitoUpdate, db: Session | None = 
     if habito.estado == EstadoHabito.ARCHIVADO:
         raise ReglaNegocioError("Un hábito archivado es de solo lectura; usa desarchivar.")
 
-    cambios = datos.model_fields_set
-    if "nombre" in cambios:
+    if "nombre" in campos_modificados and nombre is not None:
         habitos_usuario = habito_repository.listar_por_usuario(habito.usuario_id, db=db)
-        if any(h.nombre.casefold() == datos.nombre.casefold() and h.id != habito_id for h in habitos_usuario):
+        if any(h.nombre.casefold() == nombre.casefold() and h.id != habito_id for h in habitos_usuario):
             raise ConflictoError("El hábito con este nombre ya existe para este usuario.")
-        habito.nombre = datos.nombre
+        habito.nombre = nombre
 
-    if "frecuencia_semanal" in cambios:
-        habito.frecuencia_semanal = datos.frecuencia_semanal
+    if "frecuencia_semanal" in campos_modificados and frecuencia_semanal is not None:
+        habito.frecuencia_semanal = frecuencia_semanal
 
-    if "categoria_id" in cambios:
-        categoria = categoria_repository.obtener(datos.categoria_id, db=db)
+    if "categoria_id" in campos_modificados and categoria_id is not None:
+        categoria = categoria_repository.obtener(categoria_id, db=db)
         if categoria is None:
             raise RecursoNoEncontradoError("Categoría no encontrada.")
         if not categoria.activa:
             raise ReglaNegocioError("No se puede asociar un hábito a una categoría inactiva.")
-        habito.categoria_id = datos.categoria_id
+        habito.categoria_id = categoria_id
 
-    if "estado" in cambios:
-        habito.estado = datos.estado
+    if "estado" in campos_modificados and estado is not None:
+        habito.estado = estado
 
     return habito_repository.actualizar(habito_id, habito, db=db)
 

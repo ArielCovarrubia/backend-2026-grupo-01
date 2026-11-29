@@ -13,7 +13,6 @@ def test_persisted_user_stores_only_argon2id_password_hash(session, user):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(reason="Refresh token family identifiers are pending in the model.")
 def test_refresh_rotation_revokes_old_token_and_preserves_family(session, user):
     from app.application.services.auth_service import (
         create_refresh_token,
@@ -32,9 +31,6 @@ def test_refresh_rotation_revokes_old_token_and_preserves_family(session, user):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(
-    reason="Refresh-token reuse does not revoke the active token family yet."
-)
 def test_reusing_revoked_refresh_token_revokes_entire_family(session, user):
     from app.application.services.auth_service import (
         create_refresh_token,

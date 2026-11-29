@@ -6,11 +6,17 @@ from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, Regl
 from app.domain.habito import EstadoHabito
 from app.domain.registro_habito import RegistroHabito
 from app.infrastructure.repositories import habito_repository, registro_repository, usuario_repository
-from app.presentation.schemas.registro_schema import RegistroHabitoCreate, RegistroHabitoUpdate
 
 
-def crear_registro_habito(datos: RegistroHabitoCreate, db: Session | None = None) -> RegistroHabito:
-    habito = habito_repository.obtener(datos.habito_id, db=db)
+def crear_registro_habito(
+    habito_id: int,
+    fecha_registro: date,
+    completado: bool = True,
+    valor_medido: float | None = None,
+    nota: str | None = None,
+    db: Session | None = None,
+) -> RegistroHabito:
+    habito = habito_repository.obtener(habito_id, db=db)
     if habito is None:
         raise RecursoNoEncontradoError("Hábito no encontrado.")
 
@@ -22,19 +28,19 @@ def crear_registro_habito(datos: RegistroHabitoCreate, db: Session | None = None
     usuario = usuario_repository.obtener(habito.usuario_id, db=db)
     zona = ZoneInfo(usuario.zona_horaria if usuario and usuario.zona_horaria else "UTC")
     hoy_usuario = datetime.now(zona).date()
-    if datos.fecha_registro > hoy_usuario:
+    if fecha_registro > hoy_usuario:
         raise ReglaNegocioError("La fecha de registro no puede ser futura.")
 
-    if registro_repository.existe_registro_en_fecha(datos.habito_id, datos.fecha_registro, db=db):
+    if registro_repository.existe_registro_en_fecha(habito_id, fecha_registro, db=db):
         raise ConflictoError("Ya existe un registro para este hábito en la fecha especificada.")
 
     registro = RegistroHabito(
         id=0,
-        habito_id=datos.habito_id,
-        fecha_registro=datos.fecha_registro,
-        completado=datos.completado,
-        valor_medido=datos.valor_medido,
-        nota=datos.nota,
+        habito_id=habito_id,
+        fecha_registro=fecha_registro,
+        completado=completado,
+        valor_medido=valor_medido,
+        nota=nota,
         creado_en=datetime.now(),
     )
     return registro_repository.guardar(registro, db=db)
@@ -56,20 +62,27 @@ def obtener_registro_habito(registro_id: int, db: Session | None = None) -> Regi
     return registro
 
 
-def actualizar_registro_habito(registro_id: int, datos: RegistroHabitoUpdate, db: Session | None = None) -> RegistroHabito:
+def actualizar_registro_habito(
+    registro_id: int,
+    *,
+    campos_modificados: set[str],
+    completado: bool | None = None,
+    valor_medido: float | None = None,
+    nota: str | None = None,
+    db: Session | None = None,
+) -> RegistroHabito:
     registro = registro_repository.obtener(registro_id, db=db)
     if registro is None:
         raise RecursoNoEncontradoError("Registro no encontrado.")
 
-    cambios = datos.model_fields_set
-    if "completado" in cambios:
-        registro.completado = datos.completado
+    if "completado" in campos_modificados and completado is not None:
+        registro.completado = completado
 
-    if "valor_medido" in cambios:
-        registro.valor_medido = datos.valor_medido
+    if "valor_medido" in campos_modificados:
+        registro.valor_medido = valor_medido
 
-    if "nota" in cambios:
-        registro.nota = datos.nota
+    if "nota" in campos_modificados:
+        registro.nota = nota
 
     return registro_repository.actualizar(registro_id, registro, db=db)
 

@@ -3,17 +3,14 @@ from datetime import datetime
 import pytest
 
 from app.domain.exceptions import ConflictoError
-from app.presentation.schemas.usuario_schema import UsuarioCreate
-
-
 @pytest.mark.integration
 def test_case_insensitive_duplicate_email_is_rejected(session):
     from app.application.services.usuario_service import crear_usuario
 
-    crear_usuario(UsuarioCreate(name="Ana One", email="ana@x.cl"), db=session)
+    crear_usuario(name="Ana One", email="ana@x.cl", db=session)
 
     with pytest.raises(ConflictoError):
-        crear_usuario(UsuarioCreate(name="Ana Two", email="ANA@X.CL"), db=session)
+        crear_usuario(name="Ana Two", email="ANA@X.CL", db=session)
 
 
 @pytest.mark.integration

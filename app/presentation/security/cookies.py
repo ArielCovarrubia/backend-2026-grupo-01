@@ -9,7 +9,7 @@ REFRESH_COOKIE_PATH = "/auth"
 
 
 def set_refresh_cookie(response: Response, token: str) -> None:
-    secure = os.getenv("COOKIE_SECURE", "false").strip().lower() == "true"
+    secure = os.getenv("COOKIE_SECURE", "true").strip().lower() == "true"
     response.set_cookie(
         REFRESH_COOKIE,
         token,

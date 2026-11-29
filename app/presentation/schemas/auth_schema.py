@@ -23,6 +23,14 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
+class AuthMeResponse(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    zona_horaria: str
+    role: str
+
+
 class RegistroDTO(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
 

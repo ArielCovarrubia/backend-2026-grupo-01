@@ -3,24 +3,22 @@ import pytest
 
 def create_category(session, name="Health"):
     from app.application.services.categoria_service import crear_categoria
-    from app.presentation.schemas.categoria_schema import CategoriaCreate
 
     return crear_categoria(
-        CategoriaCreate(nombre=name, descripcion="API rule test"), db=session
+        nombre=name,
+        descripcion="API rule test",
+        db=session,
     )
 
 
 def create_habit(session, user_id, category_id, name="Walking"):
     from app.application.services.habito_service import crear_habito
-    from app.presentation.schemas.habito_schema import HabitoCreate
 
     return crear_habito(
-        HabitoCreate(
-            usuario_id=user_id,
-            categoria_id=category_id,
-            nombre=name,
-            frecuencia_semanal=3,
-        ),
+        usuario_id=user_id,
+        categoria_id=category_id,
+        nombre=name,
+        frecuencia_semanal=3,
         db=session,
     )
 
@@ -112,12 +110,11 @@ def test_habit_of_inactive_category_cannot_be_unarchived(
 ):
     from app.application.services.categoria_service import actualizar_categoria
     from app.application.services.habito_service import eliminar_habito
-    from app.presentation.schemas.categoria_schema import CategoriaUpdate
 
     category = create_category(session, "Disabled category")
     habit = create_habit(session, user.id, category.id)
     eliminar_habito(habit.id, db=session)
-    actualizar_categoria(category.id, CategoriaUpdate(activa=False), db=session)
+    actualizar_categoria(category.id, campos_modificados={"activa"}, activa=False, db=session)
 
     response = client_sin_login.post(
         f"/habitos/{habit.id}/desarchivar", headers=headers_for(user.id)
@@ -130,10 +127,9 @@ def test_habit_of_inactive_category_cannot_be_unarchived(
 def test_inactive_category_can_be_activated(client_sin_login, session, admin_user):
     from app.application.services.categoria_service import actualizar_categoria
     from app.infrastructure.repositories.categoria_repository import obtener
-    from app.presentation.schemas.categoria_schema import CategoriaUpdate
 
     category = create_category(session, "Inactive category")
-    actualizar_categoria(category.id, CategoriaUpdate(activa=False), db=session)
+    actualizar_categoria(category.id, campos_modificados={"activa"}, activa=False, db=session)
 
     response = client_sin_login.post(
         f"/categorias/{category.id}/activar", headers=headers_for(admin_user.id)
@@ -153,9 +149,6 @@ def test_activating_missing_category_returns_not_found(client_sin_login, admin_u
 
 
 @pytest.mark.api
-@pytest.mark.xfail(
-    reason="Habit endpoints do not currently enforce resource ownership."
-)
 def test_user_cannot_unarchive_another_users_habit(
     client_sin_login, session, user, create_user
 ):
@@ -182,7 +175,6 @@ def test_user_cannot_unarchive_another_users_habit(
             "POST",
             "/habitos/",
             {
-                "usuario_id": 1,
                 "categoria_id": 1,
                 "nombre": "Sample habit",
                 "frecuencia_semanal": 3,

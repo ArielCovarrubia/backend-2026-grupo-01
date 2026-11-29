@@ -1,18 +1,16 @@
 import logging
 import smtplib
-from datetime import timedelta
-
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.application.services import auth_service
-from app.infrastructure.models.password_reset_token_model import PasswordResetTokenModel
 from app.infrastructure.repositories import usuario_repository
 from app.infrastructure.security.email import send_password_reset_email
 from app.presentation.dependencies import get_db
 from app.presentation.dependencies import get_usuario_actual
 from app.presentation.schemas.auth_schema import (
     ForgotPasswordRequest,
+    AuthMeResponse,
     LoginRequest,
     ResetPasswordRequest,
     TokenResponse,
@@ -81,15 +79,7 @@ def logout(
 def forgot_password(datos: ForgotPasswordRequest, db: Session = Depends(get_db)):
     usuario = usuario_repository.obtener_por_email(str(datos.email), db=db)
     if usuario is not None:
-        recientes = (
-            db.query(PasswordResetTokenModel)
-            .filter(
-                PasswordResetTokenModel.usuario_id == usuario.id,
-                PasswordResetTokenModel.expira_en
-                >= auth_service._now().replace(tzinfo=None) - timedelta(minutes=15),
-            )
-            .count()
-        )
+        recientes = auth_service.recent_reset_requests(usuario.id, db)
         if recientes < 5:
             token = auth_service.create_reset_token(usuario, db)
             try:
@@ -99,9 +89,15 @@ def forgot_password(datos: ForgotPasswordRequest, db: Session = Depends(get_db))
     return {"message": "Si el correo existe, se enviará un enlace de recuperación."}
 
 
-@router.get("/me")
+@router.get("/me", response_model=AuthMeResponse)
 def obtener_usuario_actual(usuario_actual=Depends(get_usuario_actual)):
-    return usuario_actual
+    return {
+        "id": usuario_actual.id,
+        "name": usuario_actual.name,
+        "email": usuario_actual.email,
+        "zona_horaria": usuario_actual.zona_horaria,
+        "role": usuario_actual.role,
+    }
 
 
 @router.post("/reset-password")

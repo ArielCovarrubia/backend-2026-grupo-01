@@ -14,6 +14,7 @@ def test_auth_me_and_owner_permissions(client_sin_login, create_user):
     me = client_sin_login.get("/auth/me", headers=owner_headers)
     assert me.status_code == 200
     assert me.json()["id"] == owner.id
+    assert "password_hash" not in me.json()
 
     other_usuario = client_sin_login.get(f"/usuarios/{owner.id}", headers=other_headers)
     assert other_usuario.status_code == 403
@@ -23,6 +24,30 @@ def test_auth_me_and_owner_permissions(client_sin_login, create_user):
 
     listed = client_sin_login.get("/usuarios/", headers=other_headers)
     assert listed.status_code == 403
+
+
+@pytest.mark.api
+def test_regular_user_cannot_select_another_habit_owner(
+    client_sin_login, create_user
+):
+    owner = create_user(email="habit-owner@x.cl")
+    other = create_user(email="habit-other@x.cl")
+    headers = {
+        "Authorization": f"Bearer {create_access_token(owner.id, owner.token_version)}"
+    }
+
+    response = client_sin_login.post(
+        "/habitos/",
+        params={"usuario_id": other.id},
+        json={
+            "categoria_id": 1,
+            "nombre": "Walking",
+            "frecuencia_semanal": 3,
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 403
 
 
 @pytest.mark.api

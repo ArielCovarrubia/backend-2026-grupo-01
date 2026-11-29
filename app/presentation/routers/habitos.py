@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.application.services import habito_service
@@ -21,7 +21,7 @@ router = APIRouter(
     status_code=status.HTTP_201_CREATED,
     response_model=HabitoResponse,
     summary="Crear hábito",
-    description="Crea un hábito asociado a un usuario y una categoría existentes y activos.",
+    description="Crea un hábito para el usuario autenticado. Un administrador puede seleccionar otro usuario mediante el parámetro de consulta usuario_id.",
     responses={
         201: {"description": "Hábito creado exitosamente."},
         400: {"description": "Violación de regla de negocio (ej. categoría inactiva)."},
@@ -29,12 +29,22 @@ router = APIRouter(
         409: {"description": "El hábito con ese nombre ya existe para el usuario."},
     },
 )
-def crear_habito(datos: HabitoCreate, db: Session = Depends(get_db), usuario_actual=Depends(get_usuario_actual)):
-    if usuario_actual.role != "admin":
-        require_owner_or_admin(usuario_actual, datos.usuario_id)
-    else:
-        datos.usuario_id = datos.usuario_id
-    return habito_service.crear_habito(datos, db=db)
+def crear_habito(
+    datos: HabitoCreate,
+    usuario_id: int | None = Query(None, ge=1, description="Target user ID (admin only)"),
+    db: Session = Depends(get_db),
+    usuario_actual=Depends(get_usuario_actual),
+):
+    if usuario_actual.role != "admin" and usuario_id is not None:
+        raise HTTPException(status_code=403, detail="Only administrators can select another user.")
+    owner_id = usuario_id if usuario_actual.role == "admin" and usuario_id is not None else usuario_actual.id
+    return habito_service.crear_habito(
+        usuario_id=owner_id,
+        categoria_id=datos.categoria_id,
+        nombre=datos.nombre,
+        frecuencia_semanal=datos.frecuencia_semanal,
+        db=db,
+    )
 
 
 @router.get(
@@ -117,7 +127,15 @@ def actualizar_habito(
 ):
     habito = habito_service.obtener_habito(habito_id, db=db)
     require_owner_or_admin(usuario_actual, habito.usuario_id)
-    return habito_service.actualizar_habito(habito_id, datos, db=db)
+    return habito_service.actualizar_habito(
+        habito_id,
+        campos_modificados=datos.model_fields_set,
+        nombre=datos.nombre,
+        frecuencia_semanal=datos.frecuencia_semanal,
+        categoria_id=datos.categoria_id,
+        estado=datos.estado,
+        db=db,
+    )
 
 
 @router.delete(

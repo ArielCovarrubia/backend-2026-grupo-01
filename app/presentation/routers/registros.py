@@ -32,7 +32,14 @@ router = APIRouter(
 def crear_registro_habito(datos: RegistroHabitoCreate, db: Session = Depends(get_db), usuario_actual=Depends(get_usuario_actual)):
     habito = habito_service.obtener_habito(datos.habito_id, db=db)
     require_owner_or_admin(usuario_actual, habito.usuario_id)
-    return registro_service.crear_registro_habito(datos, db=db)
+    return registro_service.crear_registro_habito(
+        habito_id=datos.habito_id,
+        fecha_registro=datos.fecha_registro,
+        completado=datos.completado,
+        valor_medido=datos.valor_medido,
+        nota=datos.nota,
+        db=db,
+    )
 
 
 @router.get(
@@ -90,7 +97,14 @@ def actualizar_registro_habito(
     registro = registro_service.obtener_registro_habito(registro_id, db=db)
     habito = habito_service.obtener_habito(registro.habito_id, db=db)
     require_owner_or_admin(usuario_actual, habito.usuario_id)
-    return registro_service.actualizar_registro_habito(registro_id, datos, db=db)
+    return registro_service.actualizar_registro_habito(
+        registro_id,
+        campos_modificados=datos.model_fields_set,
+        completado=datos.completado,
+        valor_medido=datos.valor_medido,
+        nota=datos.nota,
+        db=db,
+    )
 
 
 @router.delete(
