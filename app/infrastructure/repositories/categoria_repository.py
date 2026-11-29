@@ -1,7 +1,6 @@
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.domain.categoria import Categoria
+from app.domain.categoria import Categoria, clave_nombre_categoria
 from app.infrastructure.database import SessionLocal
 from app.infrastructure.mappers.categoria_mapper import categoria_a_dominio, categoria_a_modelo
 from app.infrastructure.models.categoria_model import CategoriaModel
@@ -70,9 +69,10 @@ def obtener(categoria_id: int, db: Session | None = None) -> Categoria | None:
 def obtener_por_nombre(nombre: str, db: Session | None = None) -> Categoria | None:
     s, close = _get_session(db)
     try:
-        nombre_norm = str(nombre).casefold()
         modelo = (
-            s.query(CategoriaModel).filter(func.lower(CategoriaModel.nombre) == nombre_norm).first()
+            s.query(CategoriaModel)
+            .filter(CategoriaModel.nombre_normalizado == clave_nombre_categoria(str(nombre)))
+            .first()
         )
         return categoria_a_dominio(modelo) if modelo else None
     finally:

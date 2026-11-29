@@ -8,6 +8,7 @@ from app.infrastructure.database import Base
 
 class UsuarioModel(Base):
     __tablename__ = "usuarios"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String(60), nullable=False)

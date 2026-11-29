@@ -7,6 +7,7 @@ from app.infrastructure.database import Base
 
 class RefreshTokenModel(Base):
     __tablename__ = "refresh_tokens"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     jti = Column(String(36), unique=True, index=True, nullable=False)
