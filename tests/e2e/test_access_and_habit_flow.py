@@ -5,12 +5,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from tests.e2e.support import skip_or_fail
+
 
 def _admin_credentials():
     email = os.getenv("ADMIN_EMAIL") or os.getenv("SEED_ADMIN_EMAIL", "admin@example.com")
     password = os.getenv("ADMIN_PASSWORD") or os.getenv("SEED_ADMIN_PASSWORD")
     if not password:
-        pytest.skip("Define ADMIN_PASSWORD o SEED_ADMIN_PASSWORD para usar el admin sembrado.")
+        skip_or_fail("Define ADMIN_PASSWORD o SEED_ADMIN_PASSWORD para usar el admin sembrado.")
     return email, password
 
 

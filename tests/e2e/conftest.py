@@ -3,6 +3,8 @@ import os
 import httpx
 import pytest
 
+from tests.e2e.support import skip_or_fail
+
 
 @pytest.fixture(scope="session")
 def e2e_base_url() -> str:
@@ -20,9 +22,9 @@ def api_client(e2e_base_url):
         try:
             health = client.get("/health")
         except httpx.HTTPError as exc:
-            pytest.skip(f"API E2E no disponible en {e2e_base_url}/health: {exc}")
+            skip_or_fail(f"API E2E no disponible en {e2e_base_url}/health: {exc}")
         if health.status_code != 200:
-            pytest.skip(f"API E2E no está saludable: GET /health devolvió {health.status_code}.")
+            skip_or_fail(f"API E2E no está saludable: GET /health devolvió {health.status_code}.")
         yield client
 
 
@@ -32,7 +34,9 @@ def mailpit_client(mailpit_url):
         try:
             response = client.get("/api/v1/info")
         except httpx.HTTPError as exc:
-            pytest.skip(f"Mailpit E2E no disponible en {mailpit_url}: {exc}")
+            skip_or_fail(f"Mailpit E2E no disponible en {mailpit_url}: {exc}")
         if response.status_code != 200:
-            pytest.skip(f"Mailpit API no disponible: /api/v1/info devolvió {response.status_code}.")
+            skip_or_fail(
+                f"Mailpit API no disponible: /api/v1/info devolvió {response.status_code}."
+            )
         yield client

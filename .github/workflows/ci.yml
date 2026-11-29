@@ -57,8 +57,8 @@ jobs:
       - name: Check Ruff formatting
         run: uv run ruff format --check .
 
-      - name: Run tests with coverage
-        run: uv run pytest --cov=app --cov-report=term-missing --cov-report=html --cov-report=xml
+      - name: Run unit, integration and API tests with coverage
+        run: uv run pytest -m "not e2e" --cov=app --cov-report=term-missing --cov-report=html --cov-report=xml
 
       - name: Build Docker image
         run: docker build -t backend-grupo-01:${{ github.sha }} .
@@ -73,4 +73,85 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      # Beatriz conecta aquí la promoción a Kubero, solo después del éxito de todos los pasos anteriores.
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      E2E_REQUIRED: "true"
+      E2E_BASE_URL: http://localhost:8000
+      MAILPIT_URL: http://localhost:8025
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.24"
+
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - name: Generate test environment file
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          postgres_password="$(openssl rand -hex 16)"
+          jwt_secret="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          admin_password="$(openssl rand -hex 16)"
+          user_password="$(openssl rand -hex 16)"
+          for value in "$postgres_password" "$jwt_secret" "$admin_password" "$user_password"; do
+            echo "::add-mask::$value"
+          done
+          set_env() { sed -i "s|^$1=.*|$1=$2|" .env; }
+          set_env POSTGRES_PASSWORD "$postgres_password"
+          set_env JWT_SECRET_KEY "$jwt_secret"
+          set_env SEED_ADMIN_PASSWORD "$admin_password"
+          set_env SEED_USER_PASSWORD "$user_password"
+          echo "ADMIN_EMAIL=admin@example.com" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$admin_password" >> "$GITHUB_ENV"
+
+      - name: Start API, database and mail catcher
+        run: docker compose up --build --wait api mailpit
+
+      - name: Wait for the API health check
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail "$E2E_BASE_URL/health" > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The API did not become healthy in time." >&2
+          exit 1
+
+      - name: Seed demo accounts
+        run: docker compose exec -T api python -m app.infrastructure.seeders.seed
+
+      - name: Run E2E tests
+        run: uv run pytest tests/e2e -m e2e -v -rs --junitxml=e2e-results.xml
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200 api mailpit
+
+      - name: Upload E2E results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e-results.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
+
+      # Beatriz conecta aquí la promoción a Kubero, solo después del éxito de todos los jobs anteriores.
