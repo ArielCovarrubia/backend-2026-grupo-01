@@ -1,107 +1,182 @@
-# Bugs Found — Pruebas manuales Backend Grupo 01
+# Registro histórico de bugs
 
-Documento de seguimiento de bugs encontrados durante las pruebas con Postman/Swagger.
-Responsable de pruebas: Patricio Salazar (QA), con reproducción técnica de Ariel y revisión de integración de Beatriz.
+Registro unificado de los hallazgos de `test_manual/bugs_found.md` y `tests/bugs_found.md`. Las referencias de commit corresponden a objetos existentes en `git log`; los hallazgos iniciales conservan también las referencias que constaban en el reporte original.
 
----
+## Bugs reportados en las pruebas manuales
 
-## Bug 1: Rutas de Hábitos, Categorías y Registros no responden (404)
+### BUG-01 — Routers de hábitos, categorías y registros no conectados
 
-- **Estado:**  RESUELTO (confirmado en `main.py`)
-- **Endpoint(s) afectado(s):** `GET/POST /habitos/`, `GET/POST /categorias/`, `GET/POST /registros/`
-- **Resultado obtenido (antes del fix):** `404 Not Found`
-- **Causa raíz:** `main.py` inicialmente solo incluía el router de Usuarios (`app.include_router(usuarios.router)`). Faltaban conectar los routers de Categorías, Hábitos y Registros.
-- **Solución aplicada:** Se importaron e incluyeron todos los routers en `main.py` (`app.include_router(...)`).
-- **Responsable:** Beatriz (main.py / integración)
+- **Descripción:** La aplicación inicialmente solo registraba el router de usuarios.
+- **Pasos para reproducir:** Iniciar la API en la versión inicial y enviar `GET /habitos/`, `GET /categorias/` o `GET /registros/`.
+- **Esperado:** Las rutas registradas responden con el recurso o con un error propio de la ruta.
+- **Obtenido:** `404 Not Found`.
+- **Estado:** Corregido — commit `1525146`.
 
----
+### BUG-02 — Parámetros de body de usuarios interpretados como query
 
-## Bug 2: `usuarios.py` sin tipos en los parámetros del body
+- **Descripción:** Los parámetros `datos` de crear y actualizar usuario no tenían el tipo de schema declarado.
+- **Pasos para reproducir:** Enviar JSON válido a `POST /usuarios/` o `PUT /usuarios/{usuario_id}` en la versión afectada.
+- **Esperado:** El body se valida y la operación responde `201` o `200`.
+- **Obtenido:** `422` solicitando un parámetro de query.
+- **Estado:** Corregido — commit `99d5bbe`.
 
-- **Estado:**  RESUELTO
-- **Endpoint(s) afectado(s):** `POST /usuarios/`, `PUT /usuarios/{id}`
-- **Resultado obtenido (antes del fix):** `422 Unprocessable Entity` — "Add missing query parameter", incluso con un body JSON válido.
-- **Causa raíz:** Las funciones `crear_usuario(datos)` y `actualizar_usuario(usuario_id, datos)` no tenían tipo declarado (`datos: UsuarioCreate`), por lo que FastAPI interpretaba `datos` como query parameter en vez de body.
-- **Solución aplicada:** Se agregó `usuario_schema.py` (con `UsuarioCreate`, `UsuarioUpdate`, `UsuarioResponse`) y se tipó el parámetro en el router.
-- **Responsable:** Ariel (routers) + Beatriz (schemas)
+### BUG-03 — Dependencia email-validator ausente
 
----
+- **Descripción:** Pydantic usa `EmailStr`, pero faltaba instalar el validador opcional.
+- **Pasos para reproducir:** Instalar las dependencias de la versión afectada e importar/iniciar la API.
+- **Esperado:** La aplicación inicia con la validación de correo disponible.
+- **Obtenido:** Error de importación indicando que falta `email-validator`.
+- **Estado:** Corregido — commit `8271ef7`.
 
-## Bug 3: Falta dependencia `email-validator`
+### BUG-04 — Desajuste entre repositorio y servicio de usuarios
 
-- **Estado:** RESUELTO
-- **Síntoma:** El servidor no levantaba. Error: `ImportError: email-validator is not installed, run 'pip install pydantic[email]'`
-- **Causa raíz:** `usuario_schema.py` usa el tipo `EmailStr` de Pydantic, que requiere la librería opcional `email-validator`.
-- **Solución aplicada:** `uv add pydantic[email]` (o `pip install email-validator`), actualizando `pyproject.toml` / `uv.lock`.
+- **Descripción:** El servicio llamaba operaciones con nombres que el repositorio no exponía.
+- **Pasos para reproducir:** Ejecutar operaciones CRUD de usuarios en la versión afectada.
+- **Esperado:** El servicio persiste, lista, obtiene, actualiza y elimina usuarios.
+- **Obtenido:** Importaciones u operaciones incompatibles entre servicio y repositorio.
+- **Estado:** Corregido — commit `497139a`.
 
----
+### BUG-05 — Errores de validación y campos de registros
 
-## Bug 4: Desajuste de nombres entre `usuario_repository.py` y `usuario_service.py`
+- **Descripción:** El contrato de creación y respuesta de registros no coincidía con los campos requeridos por el servicio.
+- **Pasos para reproducir:** Crear un registro omitiendo `completado` o consultar su respuesta en la versión afectada.
+- **Esperado:** `completado` usa su valor por defecto y la respuesta incluye `creado_en`.
+- **Obtenido:** `422` o error al construir la respuesta por falta de atributos.
+- **Estado:** Corregido — commit `99d5bbe`.
 
-- **Estado:**  RESUELTO (confirmado 12/09/2026, tras merge de main a la rama psalazar)
-- **Endpoint(s) afectado(s):** Todos los de Usuarios — ya verificados manualmente los 5:
-  - `POST /usuarios/` → `201 Created`. Body enviado: `{"name": "Patricio", "email": "psalazar2026@alu.uct.cl"}`. Response incluye `id`, `name`, `email` y `fecha_registro` autogenerada.
-  - `GET /usuarios/` → `200 OK`, devuelve el arreglo con el usuario creado.
-  - `GET /usuarios/{id}` (ej. `/usuarios/1`) → `200 OK`, devuelve el usuario correcto.
-  - `PUT /usuarios/{id}` → `200 OK`. Se probó actualizando `email` de `psalazar2026@alu.uct.cl` a `psalazar2026@alu.com`; el response refleja el cambio y mantiene `id` y `fecha_registro` originales.
-  - `DELETE /usuarios/{id}` → `204 No Content`.
-- **Causa raíz (histórica):** `usuario_service.py` importaba `usuario_repository` y llamaba a métodos `crear()`, `generar_id()`, `obtener_por_email()`, `obtener_por_id()`, pero `usuario_repository.py` solo definía funciones sueltas con nombres distintos (`guardar()`, `listar()`, `obtener()`, `actualizar()`, `eliminar()`, `existe()`), sin exponer ningún objeto `usuario_repository`. El import fallaba silenciosamente y el servicio asumía que el repositorio no existía.
-- **Solución aplicada:** Se alinearon los nombres entre repositorio y servicio (confirmado funcionando end-to-end).
+### BUG-06 — Correo duplicado con diferencias de mayúsculas
 
----
+- **Descripción:** Se podían registrar direcciones equivalentes con distinto uso de mayúsculas.
+- **Pasos para reproducir:** Registrar `Ana@x.cl` y luego `ana@x.cl`.
+- **Esperado:** La segunda alta responde `409`.
+- **Obtenido:** En la versión reportada se creaban ambas cuentas.
+- **Estado:** Corregido — commit `577b2ba`; regresión en `tests/api/test_bugs_conocidos.py`.
 
-## Bug 5: Errores 422 y 404 en el endpoint `POST /registros/`
+### BUG-07 — Eliminación de usuario con hábitos relacionados
 
-- **Estado:**  RESUELTO
-- **Endpoint(s) afectado(s):** `POST /registros/`
-- **Resultado obtenido (antes del fix):** 
-  - `422 Unprocessable Entity`: Ocurría al omitir el campo `completado` o no cumplir el esquema de entrada (`RegistroHabitoCreate`), además del error de respuesta al faltar la inicialización del atributo `creado_en`.
-  - `404 Not Found`: Ocurría por las validaciones lógicas del servicio al no existir previamente un hábito registrado en el repositorio en memoria, o por la ejecución de pruebas fuera del orden de dependencia requerido.
-- **Causa raíz:**
-  - El schema `RegistroHabitoCreate` exigía implícitamente `completado` como obligatorio y faltaba sincronización con los atributos exigidos por `RegistroHabitoResponse` (`creado_en`).
-  - El servicio `registro_service.py` lanzaba un `404` justificado al no encontrar el `habito_id` enviado, comportamiento acentuado al reiniciar la app y perder el estado de los diccionarios en memoria.
-- **Solución aplicada:**
-  - Se asignó `completado: bool = True` por defecto en `RegistroHabitoCreate`.
-  - Se asignó `creado_en=datetime.now()` explícitamente en la instanciación de `RegistroHabito` dentro de `registro_service.py`.
-  - Se estandarizó la sintaxis del router y esquemas en alineación con las buenas prácticas del módulo de `usuarios`.
-  - Se confirmó la secuencia correcta de ejecución de pruebas (`POST /usuarios/` → `POST /categorias/` → `POST /habitos/` → `POST /registros/`).
-- **Responsable:** Patricio Salazar (QA) + Equipo Backend
+- **Descripción:** El borrado podía dejar datos relacionados huérfanos.
+- **Pasos para reproducir:** Crear usuario y hábito; intentar `DELETE /usuarios/{usuario_id}`.
+- **Esperado:** Se rechaza la operación con conflicto/regla de negocio o se eliminan relaciones de manera íntegra.
+- **Obtenido:** En la versión reportada el usuario se eliminaba y quedaban hábitos/registros sin dueño.
+- **Estado:** Corregido — PR #40, conservado en el historial original; regresión en `tests/api/test_bugs_conocidos.py`.
 
----
+### BUG-08 — Hábito creado en categoría inactiva
 
-## Notas generales
+- **Descripción:** Se aceptaba una nueva relación con una categoría desactivada.
+- **Pasos para reproducir:** Desactivar una categoría y enviar `POST /habitos/` usando su ID.
+- **Esperado:** La creación se rechaza con error de regla de negocio.
+- **Obtenido:** Se creaba el hábito.
+- **Estado:** Corregido — commit `99d5bbe`; regresión en `tests/api/test_bugs_conocidos.py`.
 
-- El proyecto cambió su estructura de carpetas de `App/`, `Domain/`, `Repositories/` (mayúscula) a `app/`, `domain/`, `repositories/` (minúscula) durante el desarrollo. Verificar que todos los imports en el proyecto sean consistentes con la nueva convención en minúscula.
-- Comando actualizado para levantar el servidor: `uvicorn app.main:app --reload` (ejecutado desde la raíz del proyecto).
-- Al almacenarse los datos en estructuras en memoria (`dict`), **los datos se limpian al reiniciar el servidor**. Para realizar pruebas end-to-end completas se deben crear primero las entidades padre (`usuarios`, `categorias`) antes de crear dependientes (`habitos`, `registros`).
+### BUG-09 — Registro creado para hábito archivado
 
----
+- **Descripción:** Se aceptaban registros nuevos sobre hábitos archivados.
+- **Pasos para reproducir:** Archivar un hábito y enviar `POST /registros/` con su ID.
+- **Esperado:** La creación se rechaza.
+- **Obtenido:** Se creaba el registro.
+- **Estado:** Corregido — commit `99d5bbe`; regresión en `tests/api/test_bugs_conocidos.py`.
 
-## Bugs de la etapa 2 (detectados con la colección Postman y `tests/`)
+### BUG-10 — Filtro de estado de hábito aceptaba valor inválido
 
-No quedan bugs abiertos. Los bugs corregidos (6 a 11) quedaron como pruebas normales con el prefijo `test_corregido_`. El bug 13 se verifica con `tests/test_persistencia.py`, que reinicia un servidor real, y con el caso 6 de `casos_prueba_e5.md`. El bug 12 se cerró sin cambios.
+- **Descripción:** El filtro `estado` aceptaba valores ajenos a los estados del dominio.
+- **Pasos para reproducir:** Consultar `GET /habitos/?estado=xyz`.
+- **Esperado:** Error `400` por regla de negocio o `422` por validación.
+- **Obtenido:** `200` con una lista vacía en la versión reportada.
+- **Estado:** Corregido — commit `0d6c433`; regresión en `tests/api/test_bugs_conocidos.py`.
 
-| # | Estado | Severidad | Endpoint | Esperado | Obtenido | Responsable sugerido |
-| --- | --- | --- | --- | --- | --- | --- |
-| 6 | Corregido | Media | `POST /usuarios/`, `PUT /usuarios/{id}` | `Ana@x.cl` y `ana@x.cl` se consideran el mismo correo (409) | Ambos se creaban (201): el email se comparaba sensible a mayúsculas | Ariel |
-| 7 | Corregido | Alta | `DELETE /usuarios/{id}` | Rechazar (409) o eliminar en cascada | Se eliminaba (204) dejando hábitos y registros huérfanos. Ahora responde 409 si el usuario tiene hábitos | Ariel |
-| 8 | Corregido | Baja | `POST /habitos/` | No permitir hábitos en categorías con `activa=false` | Se creaba (201) | Ariel |
-| 9 | Corregido | Baja | `POST /registros/` | No permitir registros sobre hábitos `ARCHIVADO` | Se creaba (201) | Ariel |
-| 10 | Corregido | Baja | `GET /habitos/?estado=xyz` | 400/422 por estado inválido | 200 con lista vacía (`orden` sí se valida). Ahora responde 400 con `BUSINESS_RULE_ERROR` | Ariel |
-| 11 | Corregido | Baja | `POST/PUT /registros/` | `nota` de solo espacios rechazada o normalizada | Se acepta; `registro_schema.py` no tiene `str_strip_whitespace`. Ahora responde 422 y la nota se guarda sin espacios laterales | Beatriz |
-| 12 | Cerrado | Media | Todos los errores | Formato `{"detail": {"code", "message"}}` según la guía de la etapa | Se devuelve `{"error": {"code", "message", "details"}}`; hay que acordar cuál es el contrato oficial. Sin cambios: el formato `{"error": {"code", "message", "details"}}` es el que exige la guía (punto 5.4), según la revisión del equipo | Ariel y Beatriz |
-| 13 | Corregido | Alta | Toda la API | Los datos persisten en la base de datos: sobreviven al reinicio del servidor y los seeders son visibles por la API | Los repositorios de `app/infrastructure/repositories/` siguen usando diccionarios en memoria. Al reiniciar el servidor se pierden los datos y los 3 usuarios cargados por el seeder nunca aparecen en `GET /usuarios/` (la tabla sí los tiene). Los repositorios ahora usan SQLAlchemy. Los datos sobreviven al reinicio y los seeders son visibles por la API | Ariel (repositorios) y Beatriz (modelos y mappers) |
+### BUG-11 — Nota de registro compuesta solo por espacios
 
-### Observaciones (no son bugs, conviene confirmarlas con el equipo)
+- **Descripción:** La nota se aceptaba sin contenido significativo.
+- **Pasos para reproducir:** Enviar `POST /registros/` o `PUT /registros/{registro_id}` con `nota` de espacios.
+- **Esperado:** `422` o normalización documentada.
+- **Obtenido:** La nota se aceptaba en la versión reportada.
+- **Estado:** Corregido — commit `b628267`; regresión en `tests/api/test_bugs_conocidos.py` y `tests/api/test_registros.py`.
 
-- Eliminar una categoría con hábitos asociados responde **400** (`BUSINESS_RULE_ERROR`), no 409. Además, un hábito archivado sigue contando como "asociado", por lo que esa categoría nunca se podrá eliminar.
-- Un hábito archivado bloquea volver a crear un hábito con el mismo nombre para ese usuario (409).
-- `PUT /usuarios/{id}` con `{}` responde 200 sin cambios.
-- `GET /categorias/` no ofrece filtros ni paginación (solo `GET /habitos/` los tiene).
-- README: la tabla de contrato aún no lista `GET/PUT/DELETE /categorias/{id}` y `GET /habitos/` ahora devuelve `{items, total, pagina, limite, total_paginas}`.
-- Eliminar un usuario que solo tiene hábitos archivados también responde 409, igual que con las categorías.
+### BUG-12 — Contrato de formato de errores discrepante
 
-## Cómo se verificó
+- **Descripción:** Un reporte previo esperaba `detail` mientras el contrato acordado usa `error` con `code`, `message` y `details`.
+- **Pasos para reproducir:** Provocar un error HTTP o de validación y comparar el JSON con el contrato vigente.
+- **Esperado:** Respuesta uniforme `{"error":{"code":"...","message":"...","details":[]}}`.
+- **Obtenido:** En versiones anteriores variaba el formato de errores.
+- **Estado:** Corregido — commit `188324a`; el formato está documentado en `app/main.py`.
 
-- `pytest`: 113 pruebas pasan y ninguna `xfail`.
-- Colección Postman ejecutada completa contra `uvicorn` real, desde una base nueva con migraciones y seeders: 40 solicitudes, 0 fallos, seis ejecuciones seguidas con datos persistidos entre ellas. Cada solicitud guarda los IDs que crea en variables de colección y usa `{{$timestamp}}` en emails/nombres, por lo que se puede ejecutar varias veces sin reiniciar el servidor.
+### BUG-13 — Los datos no persistían tras reiniciar el servidor
+
+- **Descripción:** Los repositorios iniciales usaban estructuras en memoria.
+- **Pasos para reproducir:** Crear datos, detener y reiniciar el servidor, y consultar los mismos recursos.
+- **Esperado:** Los datos sobreviven al reinicio y las cuentas sembradas son visibles.
+- **Obtenido:** Los datos se perdían al reiniciar.
+- **Estado:** Corregido — PR #40 y commit `dbf56fc`; prueba actual en `tests/integration/test_persistencia.py`.
+
+## Hallazgos históricos registrados en `tests/bugs_found.md`
+
+### HIST-01 — DTO de registro de cuenta ausente
+
+- **Descripción:** El reporte indicaba que no existía un DTO que validara nombre, correo, contraseña y campos adicionales.
+- **Pasos para reproducir:** Revisar `app/presentation/schemas/auth_schema.py` y probar el registro con contraseña corta o campos extra.
+- **Esperado:** DTO de registro con contraseña mínima y rechazo de campos extra.
+- **Obtenido:** El DTO faltaba en la versión reportada.
+- **Estado:** Corregido — commit `2ec5d87`; cubierto en `tests/unit/test_auth_security.py`.
+
+### HIST-02 — Excepción de token inválido ausente
+
+- **Descripción:** El reporte señalaba que errores JWT escapaban como excepciones de PyJWT.
+- **Pasos para reproducir:** Decodificar un JWT alterado, vencido o de propósito incorrecto.
+- **Esperado:** Error de dominio controlado.
+- **Obtenido:** La excepción de dominio no estaba disponible en la versión reportada.
+- **Estado:** Corregido — commit `28573de`; cubierto en `tests/unit/test_auth_security.py`.
+
+### HIST-03 — Pruebas esperaban una clase AuthService inexistente
+
+- **Descripción:** Las pruebas antiguas requerían una clase de servicio con repositorios inyectados y una entidad `RefreshToken` con `esta_vigente()`, mientras la implementación expone funciones de módulo y persiste tokens como modelos.
+- **Pasos para reproducir:** Ejecutar los antiguos casos xfail que importaban `AuthService`.
+- **Esperado:** Pruebas alineadas con la interfaz existente y sin llamadas externas.
+- **Obtenido:** Los imports de la clase inexistente fallaban.
+- **Estado:** Corregido como expectativa obsoleta — commit `c154920`; pruebas actuales en `tests/unit/test_login_flow.py`.
+
+### HIST-04 — Bloqueo de cuenta y familia de refresh tokens ausentes
+
+- **Descripción:** La implementación inicial carecía del estado persistente de bloqueo y de agrupación de refresh tokens.
+- **Pasos para reproducir:** Probar cinco fallos de autenticación y reutilizar un refresh token revocado.
+- **Esperado:** Bloqueo persistente y revocación de la familia al detectar reutilización.
+- **Obtenido:** Los campos y comportamiento no existían en la versión reportada.
+- **Estado:** Corregido — commits `43c43cf` y `f978f67`; pruebas en `tests/unit/` y `tests/integration/test_user_auth_persistence.py`.
+
+### HIST-05 — Colección usaba rutas de autenticación inexistentes
+
+- **Descripción:** La colección incluía `POST /auth/logout-todos`; el reporte también decía erróneamente que faltaban `/auth/me` y `/health`.
+- **Pasos para reproducir:** Comparar rutas de la colección con `app.openapi()` o consultar `GET /openapi.json`.
+- **Esperado:** La colección usa solo rutas registradas.
+- **Obtenido:** `POST /auth/logout-todos` no existe; `/auth/me` y `/health` sí están implementadas.
+- **Estado:** Corregido — commit `de04473`; colección vigente en `postman/backend-grupo-01.postman_collection.json`.
+
+### HIST-06 — Desarchivado repetido y acceso a hábito ajeno
+
+- **Descripción:** Se reportó que un hábito activo podía desarchivarse otra vez y que faltaba comprobar la propiedad al desarchivar.
+- **Pasos para reproducir:** Repetir `POST /habitos/{habito_id}/desarchivar` en un hábito activo; repetir con el token de otro usuario.
+- **Esperado:** La operación repetida se rechaza y el recurso ajeno no se modifica.
+- **Obtenido:** En la versión reportada se aceptaba el cambio o faltaba control de propietario.
+- **Estado:** Corregido — commits `48f4513` y `e5ec645`; pruebas normales en `tests/api/test_archive_and_category_rules.py`.
+
+### HIST-07 — Logout global no invalida toda la sesión
+
+- **Descripción:** El test de persistencia global espera incremento de `token_version` y revocación de todos los refresh tokens.
+- **Pasos para reproducir:** Crear refresh tokens, llamar `revoke_all_sessions` y comprobar usuario/tokens almacenados.
+- **Esperado:** `token_version` aumenta y todos los refresh tokens quedan revocados.
+- **Obtenido:** La prueba todavía queda marcada `xfail` porque el comportamiento esperado no está integrado en el flujo actual.
+- **Estado:** Abierto — `tests/integration/test_account_state_persistence.py`; sin commit correctivo identificado.
+
+### HIST-08 — Relación entre completado, medición y unidad pendiente de acuerdo
+
+- **Descripción:** Se dejó pendiente definir restricciones cruzadas entre `completado`, `valor_medido` y la unidad del hábito.
+- **Pasos para reproducir:** Acordar casos permitidos con la responsable del DTO/regla y luego probarlos en creación/actualización de registros.
+- **Esperado:** Contrato de negocio acordado y cubierto por validación/pruebas.
+- **Obtenido:** La validación cruzada no se modificó mientras falta el acuerdo.
+- **Estado:** Abierto — pendiente de definición compartida.
+
+## Notas del historial manual
+
+- En el reporte original, BUG-13 se verificó después del PR #40; la prueba automatizada ahora está en `tests/integration/test_persistencia.py`.
+- Los antiguos bugs 6 a 11 se conservan como casos de regresión `test_corregido_*` en `tests/api/test_bugs_conocidos.py`.
+- BUG-12 se había cerrado como discrepancia de contrato; el formato `error` es el contrato vigente.
+- Observaciones históricas, no defectos: categorías con hábitos asociados no se eliminan; hábitos archivados conservan su nombre por usuario; `PUT /usuarios/{usuario_id}` vacío no cambia datos; categorías no tienen filtros/paginación; borrar usuario con hábitos archivados también se rechaza.
