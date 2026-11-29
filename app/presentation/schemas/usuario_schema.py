@@ -1,6 +1,11 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+
+NombreUsuario = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)
+]
 
 
 class UsuarioCreate(BaseModel):
@@ -10,7 +15,7 @@ class UsuarioCreate(BaseModel):
         json_schema_extra={"examples": [{"name": "Ana Pérez", "email": "ana.perez@uct.cl"}]},
     )
 
-    name: str = Field(..., min_length=2, max_length=60)
+    name: NombreUsuario
     email: EmailStr
     password: str | None = Field(default=None, min_length=12, max_length=128)
 
@@ -45,5 +50,5 @@ class UsuarioResponse(BaseModel):
     name: str
     email: EmailStr
     fecha_registro: datetime
-    zona_horaria: str  
+    zona_horaria: str
     role: str = "usuario"
