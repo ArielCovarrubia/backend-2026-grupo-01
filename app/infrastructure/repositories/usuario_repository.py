@@ -109,7 +109,11 @@ def obtener_por_email(email: str, db: Session | None = None) -> Usuario | None:
     s, close = _get_session(db)
     try:
         email_normalizado = str(email).casefold()
-        modelo = s.query(UsuarioModel).filter(func.lower(UsuarioModel.email) == email_normalizado).first()
+        modelo = (
+            s.query(UsuarioModel)
+            .filter(func.lower(UsuarioModel.email) == email_normalizado)
+            .first()
+        )
         return usuario_a_dominio(modelo) if modelo else None
     finally:
         if close:

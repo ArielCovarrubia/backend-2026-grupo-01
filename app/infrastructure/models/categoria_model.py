@@ -1,6 +1,8 @@
 from sqlalchemy import Boolean, Column, Integer, String
 from sqlalchemy.orm import relationship
+
 from app.infrastructure.database import Base
+
 
 class CategoriaModel(Base):
     __tablename__ = "categorias"

@@ -13,4 +13,3 @@ __all__ = [
     "usuario_a_dominio",
     "usuario_a_modelo",
 ]
-

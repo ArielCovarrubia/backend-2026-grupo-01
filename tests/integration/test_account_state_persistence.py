@@ -3,6 +3,8 @@ from datetime import datetime
 import pytest
 
 from app.domain.exceptions import ConflictoError
+
+
 @pytest.mark.integration
 def test_case_insensitive_duplicate_email_is_rejected(session):
     from app.application.services.usuario_service import crear_usuario
@@ -14,12 +16,8 @@ def test_case_insensitive_duplicate_email_is_rejected(session):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(
-    reason="Global logout and token_version are pending in the auth implementation."
-)
-def test_global_logout_increments_token_version_and_revokes_refresh_tokens(
-    session, user
-):
+@pytest.mark.xfail(reason="Global logout and token_version are pending in the auth implementation.")
+def test_global_logout_increments_token_version_and_revokes_refresh_tokens(session, user):
     from app.application.services.auth_service import (
         create_refresh_token,
         revoke_all_sessions,

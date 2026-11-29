@@ -100,9 +100,7 @@ def revocar_todas_las_sesiones(usuario_id: int, db: Session, commit: bool = True
         db.commit()
 
 
-def guardar_token_reset(
-    *, jti: str, usuario_id: int, expira_en: datetime, db: Session
-) -> None:
+def guardar_token_reset(*, jti: str, usuario_id: int, expira_en: datetime, db: Session) -> None:
     db.add(
         PasswordResetTokenModel(
             jti=jti,
@@ -152,9 +150,7 @@ def consumir_token_reset(
     return True
 
 
-def contar_solicitudes_reset_recientes(
-    usuario_id: int, desde: datetime, db: Session
-) -> int:
+def contar_solicitudes_reset_recientes(usuario_id: int, desde: datetime, db: Session) -> int:
     return (
         db.query(PasswordResetTokenModel)
         .filter(

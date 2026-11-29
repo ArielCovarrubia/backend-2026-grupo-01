@@ -44,7 +44,4 @@ def test_reusing_revoked_refresh_token_revokes_entire_family(session, user):
 
     records = session.query(RefreshTokenModel).filter_by(usuario_id=user.id).all()
     assert all(record.revocado_en is not None for record in records)
-    assert all(
-        record.revocado_en < datetime.now(UTC).replace(tzinfo=None)
-        for record in records
-    )
+    assert all(record.revocado_en < datetime.now(UTC).replace(tzinfo=None) for record in records)

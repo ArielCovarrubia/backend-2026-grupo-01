@@ -1,4 +1,5 @@
 import os
+
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-at-least-32-characters")
 from datetime import date, timedelta
 
@@ -111,9 +112,7 @@ def client(client_sin_login):
 
 @pytest.fixture
 def usuario(client_sin_login):
-    response = client_sin_login.post(
-        "/usuarios/", json={"name": "Patricio", "email": "pato@x.cl"}
-    )
+    response = client_sin_login.post("/usuarios/", json={"name": "Patricio", "email": "pato@x.cl"})
     assert response.status_code == 201, response.text
     return response.json()
 

@@ -8,8 +8,12 @@ def test_auth_me_and_owner_permissions(client_sin_login, create_user):
     owner = create_user(email="owner@x.cl")
     other = create_user(email="other@x.cl")
 
-    owner_headers = {"Authorization": f"Bearer {create_access_token(owner.id, owner.token_version)}"}
-    other_headers = {"Authorization": f"Bearer {create_access_token(other.id, other.token_version)}"}
+    owner_headers = {
+        "Authorization": f"Bearer {create_access_token(owner.id, owner.token_version)}"
+    }
+    other_headers = {
+        "Authorization": f"Bearer {create_access_token(other.id, other.token_version)}"
+    }
 
     me = client_sin_login.get("/auth/me", headers=owner_headers)
     assert me.status_code == 200
@@ -27,14 +31,10 @@ def test_auth_me_and_owner_permissions(client_sin_login, create_user):
 
 
 @pytest.mark.api
-def test_regular_user_cannot_select_another_habit_owner(
-    client_sin_login, create_user
-):
+def test_regular_user_cannot_select_another_habit_owner(client_sin_login, create_user):
     owner = create_user(email="habit-owner@x.cl")
     other = create_user(email="habit-other@x.cl")
-    headers = {
-        "Authorization": f"Bearer {create_access_token(owner.id, owner.token_version)}"
-    }
+    headers = {"Authorization": f"Bearer {create_access_token(owner.id, owner.token_version)}"}
 
     response = client_sin_login.post(
         "/habitos/",

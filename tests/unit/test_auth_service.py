@@ -48,9 +48,7 @@ def test_failures_during_lockout_do_not_extend_it():
     "scenario",
     ["success", "wrong_password", "locked_account", "unknown_email"],
 )
-@pytest.mark.xfail(
-    reason="Repository-injected AuthService is pending in the application layer."
-)
+@pytest.mark.xfail(reason="Repository-injected AuthService is pending in the application layer.")
 def test_auth_service_handles_login_scenario(scenario):
     from app.application.services.auth_service import AuthService
 

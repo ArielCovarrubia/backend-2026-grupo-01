@@ -71,7 +71,9 @@ def obtener_por_nombre(nombre: str, db: Session | None = None) -> Categoria | No
     s, close = _get_session(db)
     try:
         nombre_norm = str(nombre).casefold()
-        modelo = s.query(CategoriaModel).filter(func.lower(CategoriaModel.nombre) == nombre_norm).first()
+        modelo = (
+            s.query(CategoriaModel).filter(func.lower(CategoriaModel.nombre) == nombre_norm).first()
+        )
         return categoria_a_dominio(modelo) if modelo else None
     finally:
         if close:
@@ -81,13 +83,17 @@ def obtener_por_nombre(nombre: str, db: Session | None = None) -> Categoria | No
 def existe(categoria_id: int, db: Session | None = None) -> bool:
     s, close = _get_session(db)
     try:
-        return s.query(CategoriaModel.id).filter(CategoriaModel.id == categoria_id).first() is not None
+        return (
+            s.query(CategoriaModel.id).filter(CategoriaModel.id == categoria_id).first() is not None
+        )
     finally:
         if close:
             s.close()
 
 
-def actualizar(categoria_id: int, categoria: Categoria, db: Session | None = None) -> Categoria | None:
+def actualizar(
+    categoria_id: int, categoria: Categoria, db: Session | None = None
+) -> Categoria | None:
     s, close = _get_session(db)
     try:
         modelo = s.query(CategoriaModel).filter(CategoriaModel.id == categoria_id).first()

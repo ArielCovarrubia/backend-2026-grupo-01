@@ -37,7 +37,11 @@ def crear_habito(
 ):
     if usuario_actual.role != "admin" and usuario_id is not None:
         raise HTTPException(status_code=403, detail="Only administrators can select another user.")
-    owner_id = usuario_id if usuario_actual.role == "admin" and usuario_id is not None else usuario_actual.id
+    owner_id = (
+        usuario_id
+        if usuario_actual.role == "admin" and usuario_id is not None
+        else usuario_actual.id
+    )
     return habito_service.crear_habito(
         usuario_id=owner_id,
         categoria_id=datos.categoria_id,
@@ -61,7 +65,9 @@ def listar_habitos(
     usuario_id: int | None = Query(None, ge=1, description="Filtrar por ID de usuario"),
     categoria_id: int | None = Query(None, ge=1, description="Filtrar por ID de categoría"),
     estado: str | None = Query(None, description="Filtrar por estado (ACTIVO, PAUSADO, ARCHIVADO)"),
-    ordenar_por: str | None = Query(None, description="Atributo para ordenar: nombre, frecuencia_semanal, fecha_creacion"),
+    ordenar_por: str | None = Query(
+        None, description="Atributo para ordenar: nombre, frecuencia_semanal, fecha_creacion"
+    ),
     orden: str | None = Query(None, description="Alias compatible de ordenar_por"),
     direccion: str = Query("asc", description="Dirección del ordenamiento: asc o desc"),
     pagina: int = Query(1, description="Número de página (comienza en 1)"),

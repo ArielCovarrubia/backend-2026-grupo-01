@@ -13,4 +13,3 @@ __all__ = [
     "registro_repository",
     "usuario_repository",
 ]
-

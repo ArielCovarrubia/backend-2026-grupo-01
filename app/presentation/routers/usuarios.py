@@ -47,7 +47,9 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
 )
 def listar_usuarios(db: Session = Depends(get_db), usuario_actual=Depends(get_usuario_actual)):
     if usuario_actual.role != "admin":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Se requiere rol administrador.")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Se requiere rol administrador."
+        )
     return usuario_service.listar_usuarios(db=db)
 
 

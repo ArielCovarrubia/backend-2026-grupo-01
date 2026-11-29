@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
+from app.application.services.auth_service import hash_password
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError
 from app.domain.usuario import Usuario
-from app.application.services.auth_service import hash_password
 from app.infrastructure.repositories import habito_repository, usuario_repository
 
 

@@ -1,11 +1,11 @@
 import os
 
 from fastapi import FastAPI, Request
-from sqlalchemy.exc import IntegrityError
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.domain.exceptions import (
@@ -28,7 +28,7 @@ app = FastAPI(
     description=(
         "API REST para registrar usuarios, categorías, hábitos y el cumplimiento diario. "
         "Todos los errores usan el formato uniforme "
-        "`{\"error\": {\"code\", \"message\", \"details\"}}`."
+        '`{"error": {"code", "message", "details"}}`.'
     ),
     version="1.0.0",
 )
@@ -280,10 +280,14 @@ def generar_openapi():
                 if not publicacion:
                     operacion.setdefault("security", [{"bearerAuth": []}])
                 if "401" not in operacion["responses"] and not publicacion:
-                    operacion["responses"]["401"] = {"description": "Credenciales requeridas o token inválido."}
+                    operacion["responses"]["401"] = {
+                        "description": "Credenciales requeridas o token inválido."
+                    }
                 if "403" not in operacion["responses"] and not publicacion:
                     operacion["responses"]["403"] = {"description": "Permisos insuficientes."}
-                operacion["responses"].setdefault("500", {"description": "Error interno del servidor."})
+                operacion["responses"].setdefault(
+                    "500", {"description": "Error interno del servidor."}
+                )
             for codigo, respuesta in operacion.get("responses", {}).items():
                 if codigo in EJEMPLOS_ERROR:
                     respuesta["content"] = {

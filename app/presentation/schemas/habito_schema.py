@@ -93,4 +93,3 @@ class HabitoPaginadoResponse(BaseModel):
     pagina: int
     limite: int
     total_paginas: int
-

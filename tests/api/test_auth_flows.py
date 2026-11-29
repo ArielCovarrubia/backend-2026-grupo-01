@@ -49,9 +49,7 @@ def test_password_recovery_is_single_use_and_updates_login(client_sin_login, ses
         },
     )
 
-    recovery = client_sin_login.post(
-        "/auth/forgot-password", json={"email": "e2e-recovery@x.cl"}
-    )
+    recovery = client_sin_login.post("/auth/forgot-password", json={"email": "e2e-recovery@x.cl"})
     assert recovery.status_code == 200
     assert "token" not in recovery.json()
     usuario = usuario_repository.obtener_por_email("e2e-recovery@x.cl", db=session)

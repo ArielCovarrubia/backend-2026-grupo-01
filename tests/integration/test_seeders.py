@@ -74,9 +74,7 @@ def test_seed_with_invalid_configuration_creates_nothing(session, entorno):
     [("admin@example.com", "usuario"), ("demo@example.com", "admin")],
     ids=["admin_email_taken", "demo_email_taken"],
 )
-def test_seed_never_changes_the_role_of_an_existing_account(
-    session, create_user, email, role
-):
+def test_seed_never_changes_the_role_of_an_existing_account(session, create_user, email, role):
     create_user(email=email, role=role)
 
     with pytest.raises(SemillaError):
@@ -91,9 +89,7 @@ def test_seeded_accounts_show_401_403_and_admin_access(client_sin_login, session
     ejecutar_seeders(db=session, entorno=ENTORNO)
 
     def headers(email: str, password: str) -> dict:
-        login = client_sin_login.post(
-            "/auth/login", json={"email": email, "password": password}
-        )
+        login = client_sin_login.post("/auth/login", json={"email": email, "password": password})
         assert login.status_code == 200, login.text
         return {"Authorization": f"Bearer {login.json()['access_token']}"}
 

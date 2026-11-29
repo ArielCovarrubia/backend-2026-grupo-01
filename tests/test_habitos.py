@@ -69,9 +69,7 @@ def test_actualizar_habito(client, habito):
 
 
 def test_actualizar_habito_cambia_categoria(client, habito):
-    nueva = client.post(
-        "/categorias/", json={"nombre": "Sueño", "descripcion": "x"}
-    ).json()
+    nueva = client.post("/categorias/", json={"nombre": "Sueño", "descripcion": "x"}).json()
     r = client.put(f"/habitos/{habito['id']}", json={"categoria_id": nueva["id"]})
     assert r.status_code == 200
     assert r.json()["categoria_id"] == nueva["id"]
@@ -124,9 +122,7 @@ def test_crear_habito_duplicado_mismo_usuario(client, habito):
 
 
 def test_mismo_nombre_en_otro_usuario_es_valido(client, habito):
-    otro = client.post(
-        "/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}
-    ).json()
+    otro = client.post("/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}).json()
     _crear(client, otro["id"], habito["categoria_id"], "Correr")
 
 
@@ -150,9 +146,7 @@ def test_habito_inexistente_get_delete(client, metodo):
 
 
 def test_actualizar_habito_inexistente(client):
-    assert_error(
-        client.put("/habitos/999", json={"nombre": "Algo"}), 404, "RESOURCE_NOT_FOUND"
-    )
+    assert_error(client.put("/habitos/999", json={"nombre": "Algo"}), 404, "RESOURCE_NOT_FOUND")
 
 
 @pytest.mark.parametrize(
@@ -190,12 +184,8 @@ def test_actualizar_habito_estado_invalido(client, habito):
 
 @pytest.fixture
 def varios(client, usuario, categoria):
-    sueno = client.post(
-        "/categorias/", json={"nombre": "Sueño", "descripcion": "x"}
-    ).json()
-    otro = client.post(
-        "/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}
-    ).json()
+    sueno = client.post("/categorias/", json={"nombre": "Sueño", "descripcion": "x"}).json()
+    otro = client.post("/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}).json()
     return {
         "usuario": usuario,
         "otro": otro,
@@ -236,12 +226,8 @@ def test_filtrar_por_categoria(client, varios):
 
 def test_filtrar_por_estado_ignora_mayusculas(client, varios):
     client.delete(f"/habitos/{varios['habitos'][0]['id']}")
-    assert _nombres(client.get("/habitos/", params={"estado": "archivado"})) == [
-        "Correr"
-    ]
-    assert "Correr" not in _nombres(
-        client.get("/habitos/", params={"estado": "ACTIVO"})
-    )
+    assert _nombres(client.get("/habitos/", params={"estado": "archivado"})) == ["Correr"]
+    assert "Correr" not in _nombres(client.get("/habitos/", params={"estado": "ACTIVO"}))
 
 
 def test_combinar_filtros(client, varios):
@@ -256,9 +242,7 @@ def test_combinar_filtros(client, varios):
 
 
 def test_ordenar_por_frecuencia_semanal(client, varios):
-    assert _nombres(
-        client.get("/habitos/", params={"orden": "frecuencia_semanal"})
-    ) == [
+    assert _nombres(client.get("/habitos/", params={"orden": "frecuencia_semanal"})) == [
         "Yoga",
         "Abdominales",
         "Correr",
@@ -306,9 +290,7 @@ def test_paginacion_sin_resultados_tiene_una_pagina(client):
 
 
 def test_ordenar_por_y_direccion_descendente(client, varios):
-    r = client.get(
-        "/habitos/", params={"ordenar_por": "frecuencia_semanal", "direccion": "desc"}
-    )
+    r = client.get("/habitos/", params={"ordenar_por": "frecuencia_semanal", "direccion": "desc"})
     assert _nombres(r) == ["Dormir temprano", "Correr", "Abdominales", "Yoga"]
 
 
@@ -319,27 +301,19 @@ def test_limite_define_el_tamano_de_pagina(client, varios):
     assert len(cuerpo["items"]) == 2
 
 
-@pytest.mark.parametrize(
-    "params", [{"limite": 0}, {"limite": 101}, {"direccion": "arriba"}]
-)
+@pytest.mark.parametrize("params", [{"limite": 0}, {"limite": 101}, {"direccion": "arriba"}])
 def test_parametros_de_listado_fuera_de_rango(client, params):
     assert_error(client.get("/habitos/", params=params), 400, "BUSINESS_RULE_ERROR")
 
 
 def test_orden_invalido(client, varios):
-    assert_error(
-        client.get("/habitos/", params={"orden": "color"}), 400, "BUSINESS_RULE_ERROR"
-    )
+    assert_error(client.get("/habitos/", params={"orden": "color"}), 400, "BUSINESS_RULE_ERROR")
 
 
-@pytest.mark.parametrize(
-    "params", [{"pagina": 0}, {"tamano_pagina": 0}, {"pagina": -1}]
-)
+@pytest.mark.parametrize("params", [{"pagina": 0}, {"tamano_pagina": 0}, {"pagina": -1}])
 def test_paginacion_invalida(client, params):
     assert_error(client.get("/habitos/", params=params), 400, "BUSINESS_RULE_ERROR")
 
 
 def test_paginacion_no_numerica(client):
-    assert_error(
-        client.get("/habitos/", params={"pagina": "x"}), 422, "VALIDATION_ERROR"
-    )
+    assert_error(client.get("/habitos/", params={"pagina": "x"}), 422, "VALIDATION_ERROR")

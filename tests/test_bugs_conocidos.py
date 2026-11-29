@@ -28,16 +28,12 @@ def test_corregido_no_crear_habito_en_categoria_inactiva(client, usuario, catego
 
 def test_corregido_no_crear_registro_en_habito_archivado(client, habito, ayer):
     client.delete(f"/habitos/{habito['id']}")
-    r = client.post(
-        "/registros/", json={"habito_id": habito["id"], "fecha_registro": ayer}
-    )
+    r = client.post("/registros/", json={"habito_id": habito["id"], "fecha_registro": ayer})
     assert r.status_code >= 400
 
 
 def test_corregido_filtro_estado_invalido_es_error(client):
-    assert_error(
-        client.get("/habitos/", params={"estado": "xyz"}), 400, "BUSINESS_RULE_ERROR"
-    )
+    assert_error(client.get("/habitos/", params={"estado": "xyz"}), 400, "BUSINESS_RULE_ERROR")
 
 
 def test_corregido_nota_solo_espacios_se_rechaza(client, habito, ayer):
