@@ -64,6 +64,24 @@ def test_registro_fecha_futura(client, habito, manana):
     assert_error(r, 400, "BUSINESS_RULE_ERROR")
 
 
+@pytest.mark.parametrize("valor", ["Infinity", "-Infinity", "NaN"])
+def test_valor_medido_no_acepta_valores_no_finitos(client, habito, ayer, valor):
+    response = client.post(
+        "/registros/",
+        json=_body(habito["id"], ayer, valor_medido=valor),
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("valor", ["Infinity", "-Infinity", "NaN"])
+def test_actualizacion_no_acepta_valor_medido_no_finito(client, registro, valor):
+    response = client.put(
+        f"/registros/{registro['id']}",
+        json={"valor_medido": valor},
+    )
+    assert response.status_code == 422
+
+
 def test_registro_duplicado_misma_fecha(client, habito, ayer):
     assert client.post("/registros/", json=_body(habito["id"], ayer)).status_code == 201
     assert_error(
@@ -75,11 +93,11 @@ def test_misma_fecha_en_otro_habito_es_valida(client, habito, ayer):
     otro = client.post(
         "/habitos/",
         json={
-            "usuario_id": habito["usuario_id"],
             "categoria_id": habito["categoria_id"],
             "nombre": "Nadar",
             "frecuencia_semanal": 2,
         },
+        params={"usuario_id": habito["usuario_id"]},
     ).json()
     assert client.post("/registros/", json=_body(habito["id"], ayer)).status_code == 201
     assert client.post("/registros/", json=_body(otro["id"], ayer)).status_code == 201

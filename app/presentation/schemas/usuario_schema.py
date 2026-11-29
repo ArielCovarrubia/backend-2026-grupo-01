@@ -1,7 +1,8 @@
 from datetime import datetime
 from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
 NombreUsuario = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)
@@ -29,6 +30,17 @@ class UsuarioUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=2, max_length=60)
     email: EmailStr | None = None
+    zona_horaria: str | None = Field(default=None, min_length=1, max_length=50)
+
+    @field_validator("zona_horaria")
+    @classmethod
+    def validar_zona_horaria(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except ZoneInfoNotFoundError as exc:
+                raise ValueError("zona_horaria debe ser una zona horaria IANA válida.") from exc
+        return value
 
 
 class UsuarioResponse(BaseModel):

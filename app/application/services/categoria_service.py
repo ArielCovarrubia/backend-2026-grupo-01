@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 from app.domain.categoria import Categoria
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, ReglaNegocioError
 from app.infrastructure.repositories import categoria_repository, habito_repository
-from app.presentation.schemas.categoria_schema import CategoriaCreate, CategoriaUpdate
 
 
 def listar_categorias(db: Session | None = None) -> list[Categoria]:
@@ -17,42 +16,57 @@ def obtener_categoria(categoria_id: int, db: Session | None = None) -> Categoria
     return categoria
 
 
-def crear_categoria(datos: CategoriaCreate, db: Session | None = None) -> Categoria:
-    categoria_existente = categoria_repository.obtener_por_nombre(datos.nombre, db=db)
+def crear_categoria(
+    nombre: str,
+    descripcion: str,
+    orden_prioridad: int = 1,
+    db: Session | None = None,
+) -> Categoria:
+    categoria_existente = categoria_repository.obtener_por_nombre(nombre, db=db)
     if categoria_existente is not None:
-        raise ConflictoError(f"Ya existe una categoría con el nombre '{datos.nombre}'.")
+        raise ConflictoError(f"Ya existe una categoría con el nombre '{nombre}'.")
 
     categoria = Categoria(
         id=0,
-        nombre=datos.nombre,
-        descripcion=datos.descripcion,
+        nombre=nombre,
+        descripcion=descripcion,
         activa=True,
+        orden_prioridad=orden_prioridad,
     )
     return categoria_repository.guardar(categoria, db=db)
 
 
-def actualizar_categoria(categoria_id: int, datos: CategoriaUpdate, db: Session | None = None) -> Categoria:
+def actualizar_categoria(
+    categoria_id: int,
+    *,
+    campos_modificados: set[str],
+    nombre: str | None = None,
+    descripcion: str | None = None,
+    activa: bool | None = None,
+    orden_prioridad: int | None = None,
+    db: Session | None = None,
+) -> Categoria:
     categoria = categoria_repository.obtener(categoria_id, db=db)
     if categoria is None:
         raise RecursoNoEncontradoError(f"No existe una categoría con el ID {categoria_id}.")
 
-    if datos.nombre is not None:
-        otra_categoria = categoria_repository.obtener_por_nombre(datos.nombre, db=db)
+    if "nombre" in campos_modificados and nombre is not None:
+        otra_categoria = categoria_repository.obtener_por_nombre(nombre, db=db)
         if otra_categoria is not None and otra_categoria.id != categoria_id:
-            raise ConflictoError(f"Ya existe otra categoría con el nombre '{datos.nombre}'.")
-        categoria.nombre = datos.nombre
+            raise ConflictoError(f"Ya existe otra categoría con el nombre '{nombre}'.")
+        categoria.nombre = nombre
 
-    if datos.descripcion is not None:
-        categoria.descripcion = datos.descripcion
+    if "descripcion" in campos_modificados and descripcion is not None:
+        categoria.descripcion = descripcion
 
-    if datos.activa is not None:
-        if datos.activa:
+    if "activa" in campos_modificados and activa is not None:
+        if activa:
             categoria.activar()
         else:
             categoria.desactivar()
 
-    if datos.orden_prioridad is not None:
-        categoria.orden_prioridad = datos.orden_prioridad
+    if "orden_prioridad" in campos_modificados and orden_prioridad is not None:
+        categoria.orden_prioridad = orden_prioridad
 
     categoria_repository.actualizar(categoria_id, categoria, db=db)
     return categoria

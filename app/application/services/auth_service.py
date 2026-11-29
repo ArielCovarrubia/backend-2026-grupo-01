@@ -6,9 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.exceptions import TokenInvalido
 from app.domain.usuario import Usuario
-from app.infrastructure.models.password_reset_token_model import PasswordResetTokenModel
-from app.infrastructure.models.refresh_token_model import RefreshTokenModel
-from app.infrastructure.models.usuario_model import UsuarioModel
+from app.infrastructure.repositories import auth_repository
 from app.infrastructure.security.passwords import hash_password, verify_password
 from app.infrastructure.security.tokens import decode_token, encode_token, hash_token
 
@@ -28,6 +26,7 @@ __all__ = [
     "reset_password",
     "revoke_all_sessions",
     "revoke_refresh_token",
+    "recent_reset_requests",
     "rotate_refresh_token",
     "verify_password",
 ]
@@ -55,9 +54,7 @@ def create_access_token(usuario_id: int, token_version: int = 0) -> str:
 def create_refresh_token(
     usuario_id: int,
     db: Session,
-    familia_id: str | None = None,
     token_version: int = 0,
-    commit: bool = True,
 ) -> str:
     jti = str(uuid.uuid4())
     token = encode_token(
@@ -67,18 +64,13 @@ def create_refresh_token(
         jti,
         token_version,
     )
-    familia = familia_id or str(uuid.uuid4())
-    db.add(
-        RefreshTokenModel(
-            jti=jti,
-            familia_id=familia,
-            usuario_id=usuario_id,
-            token_hash=hash_token(token),
-            expira_en=_expiration(token, "refresh"),
-        )
+    auth_repository.guardar_refresh_token(
+        jti=jti,
+        usuario_id=usuario_id,
+        token_hash=hash_token(token),
+        expira_en=_expiration(token, "refresh"),
+        db=db,
     )
-    if commit:
-        db.commit()
     return token
 
 
@@ -87,31 +79,24 @@ def rotate_refresh_token(token: str, db: Session) -> tuple[str, str] | None:
         payload = decode_token(token, "refresh")
     except TokenInvalido:
         return None
-    registro = db.query(RefreshTokenModel).filter(RefreshTokenModel.jti == payload["jti"]).first()
-    if registro is not None and registro.revocado_en is not None:
-        db.query(RefreshTokenModel).filter(
-            RefreshTokenModel.familia_id == registro.familia_id,
-            RefreshTokenModel.revocado_en.is_(None),
-        ).update({"revocado_en": _now().replace(tzinfo=None)})
-        db.commit()
-        return None
-    if registro is None or registro.token_hash != hash_token(token):
-        if registro is not None:
-            db.query(RefreshTokenModel).filter(
-                RefreshTokenModel.familia_id == registro.familia_id,
-                RefreshTokenModel.revocado_en.is_(None),
-            ).update({"revocado_en": _now().replace(tzinfo=None)})
-            db.commit()
-        return None
-    registro.revocado_en = _now().replace(tzinfo=None)
-    nuevo = create_refresh_token(
+    jti_nuevo = str(uuid.uuid4())
+    nuevo = encode_token(
         int(payload["sub"]),
-        db,
-        familia_id=registro.familia_id,
-        token_version=int(payload.get("tv", 0)),
-        commit=False,
+        "refresh",
+        timedelta(days=REFRESH_TOKEN_DAYS),
+        jti_nuevo,
+        int(payload.get("tv", 0)),
     )
-    db.commit()
+    creado = auth_repository.rotar_refresh_token(
+        jti_actual=payload["jti"],
+        hash_actual=hash_token(token),
+        jti_nuevo=jti_nuevo,
+        hash_nuevo=hash_token(nuevo),
+        expira_nuevo=_expiration(nuevo, "refresh"),
+        db=db,
+    )
+    if not creado:
+        return None
     return nuevo, payload["sub"]
 
 
@@ -120,37 +105,26 @@ def revoke_refresh_token(token: str, db: Session) -> bool:
         payload = decode_token(token, "refresh")
     except TokenInvalido:
         return False
-    registro = db.query(RefreshTokenModel).filter(
-        RefreshTokenModel.jti == payload["jti"],
-        RefreshTokenModel.revocado_en.is_(None),
-    ).first()
-    if registro is None or registro.token_hash != hash_token(token):
-        return False
-    registro.revocado_en = _now().replace(tzinfo=None)
-    db.commit()
-    return True
+    return auth_repository.revocar_refresh_token(
+        jti=payload["jti"],
+        token_hash=hash_token(token),
+        db=db,
+    )
 
 
 def revoke_all_sessions(usuario_id: int, db: Session, commit: bool = True) -> None:
-    db.query(RefreshTokenModel).filter(
-        RefreshTokenModel.usuario_id == usuario_id,
-        RefreshTokenModel.revocado_en.is_(None),
-    ).update({"revocado_en": _now().replace(tzinfo=None)})
-    if commit:
-        db.commit()
+    auth_repository.revocar_todas_las_sesiones(usuario_id, db, commit=commit)
 
 
 def create_reset_token(usuario: Usuario, db: Session) -> str:
     jti = str(uuid.uuid4())
     token = encode_token(usuario.id, "reset", timedelta(minutes=RESET_TOKEN_MINUTES), jti)
-    db.add(
-        PasswordResetTokenModel(
-            jti=jti,
-            usuario_id=usuario.id,
-            expira_en=_expiration(token, "reset"),
-        )
+    auth_repository.guardar_token_reset(
+        jti=jti,
+        usuario_id=usuario.id,
+        expira_en=_expiration(token, "reset"),
+        db=db,
     )
-    db.commit()
     return token
 
 
@@ -159,26 +133,14 @@ def reset_password(token: str, new_password: str, db: Session) -> bool:
         payload = decode_token(token, "reset")
     except TokenInvalido:
         return False
-    registro = (
-        db.query(PasswordResetTokenModel)
-        .filter(
-            PasswordResetTokenModel.jti == payload["jti"],
-            PasswordResetTokenModel.usado_en.is_(None),
-        )
-        .first()
+    return auth_repository.consumir_token_reset(
+        jti=payload["jti"],
+        usuario_id=int(payload["sub"]),
+        password_hash=hash_password(new_password),
+        db=db,
     )
-    usuario = db.query(UsuarioModel).filter(UsuarioModel.id == int(payload["sub"])).first()
-    if registro is None or usuario is None:
-        return False
-    usuario.password_hash = hash_password(new_password)
-    usuario.token_version += 1
-    usuario.intentos_fallidos = 0
-    usuario.bloqueado_hasta = None
-    db.query(PasswordResetTokenModel).filter(
-        PasswordResetTokenModel.usuario_id == usuario.id,
-        PasswordResetTokenModel.usado_en.is_(None),
-    ).update({"usado_en": _now().replace(tzinfo=None)})
-    registro.usado_en = _now().replace(tzinfo=None)
-    revoke_all_sessions(usuario.id, db, commit=False)
-    db.commit()
-    return True
+
+
+def recent_reset_requests(usuario_id: int, db: Session) -> int:
+    cutoff = _now().replace(tzinfo=None) - timedelta(minutes=RESET_TOKEN_MINUTES)
+    return auth_repository.contar_solicitudes_reset_recientes(usuario_id, cutoff, db)

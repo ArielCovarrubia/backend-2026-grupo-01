@@ -7,11 +7,11 @@ def _crear(client, usuario_id, categoria_id, nombre, frecuencia=3):
     r = client.post(
         "/habitos/",
         json={
-            "usuario_id": usuario_id,
             "categoria_id": categoria_id,
             "nombre": nombre,
             "frecuencia_semanal": frecuencia,
         },
+        params={"usuario_id": usuario_id},
     )
     assert r.status_code == 201, r.text
     return r.json()
@@ -21,11 +21,11 @@ def test_crear_habito(client, usuario, categoria):
     r = client.post(
         "/habitos/",
         json={
-            "usuario_id": usuario["id"],
             "categoria_id": categoria["id"],
             "nombre": "  Correr  ",
             "frecuencia_semanal": 4,
         },
+        params={"usuario_id": usuario["id"]},
     )
     assert r.status_code == 201
     cuerpo = r.json()
@@ -34,6 +34,19 @@ def test_crear_habito(client, usuario, categoria):
     assert cuerpo["estado"] == "ACTIVO"
     assert cuerpo["frecuencia_semanal"] == 4
     assert "fecha_creacion" in cuerpo
+
+
+def test_crear_habito_rechaza_usuario_id_en_el_body(client, usuario, categoria):
+    response = client.post(
+        "/habitos/",
+        json={
+            "usuario_id": usuario["id"],
+            "categoria_id": categoria["id"],
+            "nombre": "Correr",
+            "frecuencia_semanal": 4,
+        },
+    )
+    assert response.status_code == 422
 
 
 def test_obtener_habito(client, habito):
@@ -75,11 +88,11 @@ def test_crear_habito_usuario_inexistente(client, categoria):
     r = client.post(
         "/habitos/",
         json={
-            "usuario_id": 99,
             "categoria_id": categoria["id"],
             "nombre": "Correr",
             "frecuencia_semanal": 3,
         },
+        params={"usuario_id": 99},
     )
     assert_error(r, 404, "RESOURCE_NOT_FOUND")
 
@@ -88,11 +101,11 @@ def test_crear_habito_categoria_inexistente(client, usuario):
     r = client.post(
         "/habitos/",
         json={
-            "usuario_id": usuario["id"],
             "categoria_id": 99,
             "nombre": "Correr",
             "frecuencia_semanal": 3,
         },
+        params={"usuario_id": usuario["id"]},
     )
     assert_error(r, 404, "RESOURCE_NOT_FOUND")
 
@@ -101,11 +114,11 @@ def test_crear_habito_duplicado_mismo_usuario(client, habito):
     r = client.post(
         "/habitos/",
         json={
-            "usuario_id": habito["usuario_id"],
             "categoria_id": habito["categoria_id"],
             "nombre": "CORRER",
             "frecuencia_semanal": 2,
         },
+        params={"usuario_id": habito["usuario_id"]},
     )
     assert_error(r, 409, "CONFLICT")
 
@@ -155,13 +168,16 @@ def test_actualizar_habito_inexistente(client):
 )
 def test_crear_habito_datos_invalidos(client, usuario, categoria, cambios):
     cuerpo = {
-        "usuario_id": usuario["id"],
         "categoria_id": categoria["id"],
         "nombre": "Correr",
         "frecuencia_semanal": 3,
         **cambios,
     }
-    assert_error(client.post("/habitos/", json=cuerpo), 422, "VALIDATION_ERROR")
+    assert_error(
+        client.post("/habitos/", json=cuerpo, params={"usuario_id": usuario["id"]}),
+        422,
+        "VALIDATION_ERROR",
+    )
 
 
 def test_actualizar_habito_estado_invalido(client, habito):

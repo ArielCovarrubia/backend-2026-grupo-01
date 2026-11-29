@@ -43,6 +43,23 @@ def test_actualizar_usuario_parcial(client, usuario):
     assert r.json()["email"] == usuario["email"]
 
 
+def test_actualizar_zona_horaria_de_usuario(client, usuario):
+    response = client.put(
+        f"/usuarios/{usuario['id']}",
+        json={"zona_horaria": "America/New_York"},
+    )
+    assert response.status_code == 200
+    assert response.json()["zona_horaria"] == "America/New_York"
+
+
+def test_rechazar_zona_horaria_invalida(client, usuario):
+    response = client.put(
+        f"/usuarios/{usuario['id']}",
+        json={"zona_horaria": "Not/A_Timezone"},
+    )
+    assert_error(response, 422, "VALIDATION_ERROR")
+
+
 def test_actualizar_usuario_mismo_email_propio_no_es_conflicto(client, usuario):
     r = client.put(f"/usuarios/{usuario['id']}", json={"email": usuario["email"]})
     assert r.status_code == 200

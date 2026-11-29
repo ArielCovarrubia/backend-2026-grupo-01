@@ -132,11 +132,11 @@ def habito(client, user, categoria):
     response = client.post(
         "/habitos/",
         json={
-            "usuario_id": user.id,
             "categoria_id": categoria["id"],
             "nombre": "Correr",
             "frecuencia_semanal": 3,
         },
+        params={"usuario_id": user.id},
     )
     assert response.status_code == 201, response.text
     return response.json()

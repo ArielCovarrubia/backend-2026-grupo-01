@@ -2,7 +2,8 @@ import pytest
 
 
 @pytest.mark.api
-def test_register_login_bearer_logout_and_reject_refresh(client_sin_login):
+def test_register_login_bearer_logout_and_reject_refresh(client_sin_login, monkeypatch):
+    monkeypatch.setenv("COOKIE_SECURE", "true")
     registration = client_sin_login.post(
         "/usuarios/",
         json={
@@ -18,6 +19,9 @@ def test_register_login_bearer_logout_and_reject_refresh(client_sin_login):
         json={"email": "e2e-access@x.cl", "password": "example-password-123"},
     )
     assert login.status_code == 200, login.text
+    cookie = login.headers["set-cookie"].lower()
+    assert "httponly" in cookie
+    assert "secure" in cookie
     access_token = login.json()["access_token"]
 
     response = client_sin_login.get(

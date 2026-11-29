@@ -17,11 +17,11 @@ def test_corregido_no_crear_habito_en_categoria_inactiva(client, usuario, catego
     r = client.post(
         "/habitos/",
         json={
-            "usuario_id": usuario["id"],
             "categoria_id": categoria["id"],
             "nombre": "Correr",
             "frecuencia_semanal": 3,
         },
+        params={"usuario_id": usuario["id"]},
     )
     assert r.status_code >= 400
 

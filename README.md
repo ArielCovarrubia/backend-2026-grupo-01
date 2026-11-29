@@ -218,6 +218,7 @@ Edita `.env` y completa las dos variables obligatorias (sin dejar espacios ni ca
   ```bash
   python -c "import secrets; print(secrets.token_urlsafe(48))"
   ```
+- `COOKIE_SECURE`: debe permanecer en `true` para enviar la cookie de refresh solo por HTTPS. Usa `false` únicamente en desarrollo local sin HTTPS.
 
 ### 2. Construir e iniciar los servicios
 Para construir las imágenes y levantar todos los contenedores en segundo plano:
