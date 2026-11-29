@@ -2,6 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+MAX_VALOR_MEDIDO = 1_000_000
+
 
 class RegistroHabitoCreate(BaseModel):
     model_config = ConfigDict(
@@ -21,7 +23,7 @@ class RegistroHabitoCreate(BaseModel):
     habito_id: int = Field(..., ge=1)
     fecha_registro: date = Field(..., ge=date(1900, 1, 1))
     completado: bool = True
-    valor_medido: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    valor_medido: float | None = Field(default=None, ge=0, le=MAX_VALOR_MEDIDO, allow_inf_nan=False)
     nota: str | None = Field(default=None, min_length=1, max_length=200)
 
 
@@ -33,7 +35,7 @@ class RegistroHabitoUpdate(BaseModel):
         },
     )
     completado: bool | None = None
-    valor_medido: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    valor_medido: float | None = Field(default=None, ge=0, le=MAX_VALOR_MEDIDO, allow_inf_nan=False)
     nota: str | None = Field(default=None, min_length=1, max_length=200)
 
 

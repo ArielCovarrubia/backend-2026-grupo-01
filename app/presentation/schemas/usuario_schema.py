@@ -17,8 +17,13 @@ class UsuarioCreate(BaseModel):
     )
 
     name: NombreUsuario
-    email: EmailStr
+    email: EmailStr = Field(max_length=100)
     password: str | None = Field(default=None, min_length=12, max_length=128)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def normalizar_nombre(cls, value: str) -> str:
+        return " ".join(value.split())
 
 
 class UsuarioUpdate(BaseModel):
@@ -29,7 +34,7 @@ class UsuarioUpdate(BaseModel):
     )
 
     name: str | None = Field(default=None, min_length=2, max_length=60)
-    email: EmailStr | None = None
+    email: EmailStr | None = Field(default=None, max_length=100)
     zona_horaria: str | None = Field(default=None, min_length=1, max_length=50)
 
     @field_validator("zona_horaria")
@@ -41,6 +46,11 @@ class UsuarioUpdate(BaseModel):
             except ZoneInfoNotFoundError as exc:
                 raise ValueError("zona_horaria debe ser una zona horaria IANA válida.") from exc
         return value
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def normalizar_nombre(cls, value: str | None) -> str | None:
+        return " ".join(value.split()) if value is not None else None
 
 
 class UsuarioResponse(BaseModel):
