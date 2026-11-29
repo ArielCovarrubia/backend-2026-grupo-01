@@ -1,4 +1,13 @@
+import unicodedata
 from dataclasses import dataclass
+
+
+def clave_nombre_categoria(nombre: str) -> str:
+    """Clave para comparar nombres de categoría sin importar mayúsculas ni forma Unicode.
+
+    "Éxito", "éxito" y "ÉXITO" (compuestos o descompuestos) producen la misma clave.
+    """
+    return " ".join(unicodedata.normalize("NFKC", nombre).casefold().split())
 
 
 @dataclass

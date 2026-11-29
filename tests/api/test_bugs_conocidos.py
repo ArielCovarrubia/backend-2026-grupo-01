@@ -1,9 +1,11 @@
-from tests.conftest import assert_error
+from tests.conftest import CLAVE_VALIDA, assert_error
 
 
 def test_corregido_email_duplicado_ignora_mayusculas(client):
-    client.post("/usuarios/", json={"name": "Ana", "email": "Ana@x.cl"})
-    r = client.post("/usuarios/", json={"name": "Ana Dos", "email": "ana@x.cl"})
+    client.post("/usuarios/", json={"name": "Ana", "email": "Ana@x.cl", "password": CLAVE_VALIDA})
+    r = client.post(
+        "/usuarios/", json={"name": "Ana Dos", "email": "ana@x.cl", "password": CLAVE_VALIDA}
+    )
     assert r.status_code == 409
 
 

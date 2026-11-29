@@ -115,3 +115,14 @@ def test_crear_categoria_sin_descripcion(client):
 def test_actualizar_categoria_activa_invalida(client, categoria):
     r = client.put(f"/categorias/{categoria['id']}", json={"activa": "quizas"})
     assert_error(r, 422, "VALIDATION_ERROR")
+
+
+def test_crear_categoria_con_tilde_y_mayusculas_duplicada_responde_409(client):
+    assert (
+        client.post("/categorias/", json={"nombre": "Éxito", "descripcion": "Metas"}).status_code
+        == 201
+    )
+
+    response = client.post("/categorias/", json={"nombre": "ÉXITO", "descripcion": "Duplicada"})
+
+    assert response.status_code == 409, response.text

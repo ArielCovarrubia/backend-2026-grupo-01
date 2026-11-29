@@ -13,12 +13,20 @@ class UsuarioCreate(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         str_strip_whitespace=False,
-        json_schema_extra={"examples": [{"name": "Ana Pérez", "email": "ana.perez@uct.cl"}]},
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Ana Pérez",
+                    "email": "ana.perez@uct.cl",
+                    "password": "clave-segura-2026",
+                }
+            ]
+        },
     )
 
     name: NombreUsuario
     email: EmailStr = Field(max_length=100)
-    password: str | None = Field(default=None, min_length=12, max_length=128)
+    password: str = Field(..., min_length=12, max_length=128)
 
     @field_validator("name", mode="before")
     @classmethod

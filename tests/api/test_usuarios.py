@@ -1,8 +1,10 @@
-from tests.conftest import assert_error
+from tests.conftest import CLAVE_VALIDA, assert_error
 
 
 def test_crear_usuario(client):
-    r = client.post("/usuarios/", json={"name": "  Ana  ", "email": "ana@correo.cl"})
+    r = client.post(
+        "/usuarios/", json={"name": "  Ana  ", "email": "ana@correo.cl", "password": CLAVE_VALIDA}
+    )
     assert r.status_code == 201
     cuerpo = r.json()
     assert cuerpo["id"] == 1
@@ -69,12 +71,16 @@ def test_eliminar_usuario(client, usuario):
 
 
 def test_crear_usuario_email_duplicado(client, usuario):
-    r = client.post("/usuarios/", json={"name": "Otro", "email": usuario["email"]})
+    r = client.post(
+        "/usuarios/", json={"name": "Otro", "email": usuario["email"], "password": CLAVE_VALIDA}
+    )
     assert_error(r, 409, "CONFLICT")
 
 
 def test_actualizar_usuario_email_de_otro(client, usuario):
-    otro = client.post("/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl"}).json()
+    otro = client.post(
+        "/usuarios/", json={"name": "Otro", "email": "otro@alu.uct.cl", "password": CLAVE_VALIDA}
+    ).json()
     r = client.put(f"/usuarios/{otro['id']}", json={"email": usuario["email"]})
     assert_error(r, 409, "CONFLICT")
 
@@ -93,7 +99,9 @@ def test_eliminar_usuario_inexistente(client):
 
 def test_crear_usuario_email_invalido(client):
     error = assert_error(
-        client.post("/usuarios/", json={"name": "Ana", "email": "no-es-email"}),
+        client.post(
+            "/usuarios/", json={"name": "Ana", "email": "no-es-email", "password": CLAVE_VALIDA}
+        ),
         422,
         "VALIDATION_ERROR",
     )
@@ -101,27 +109,60 @@ def test_crear_usuario_email_invalido(client):
 
 
 def test_crear_usuario_nombre_solo_espacios(client):
-    r = client.post("/usuarios/", json={"name": "     ", "email": "ana@correo.cl"})
+    r = client.post(
+        "/usuarios/", json={"name": "     ", "email": "ana@correo.cl", "password": CLAVE_VALIDA}
+    )
     assert_error(r, 422, "VALIDATION_ERROR")
 
 
 def test_crear_usuario_nombre_muy_corto(client):
     assert_error(
-        client.post("/usuarios/", json={"name": "A", "email": "a@correo.cl"}),
+        client.post(
+            "/usuarios/", json={"name": "A", "email": "a@correo.cl", "password": CLAVE_VALIDA}
+        ),
         422,
         "VALIDATION_ERROR",
     )
 
 
 def test_crear_usuario_nombre_muy_largo(client):
-    r = client.post("/usuarios/", json={"name": "x" * 61, "email": "a@correo.cl"})
+    r = client.post(
+        "/usuarios/", json={"name": "x" * 61, "email": "a@correo.cl", "password": CLAVE_VALIDA}
+    )
     assert_error(r, 422, "VALIDATION_ERROR")
 
 
 def test_crear_usuario_sin_campos(client):
     error = assert_error(client.post("/usuarios/", json={}), 422, "VALIDATION_ERROR")
     campos = {d["field"] for d in error["details"]}
-    assert {"name", "email"} <= campos
+    assert {"name", "email", "password"} <= campos
+
+
+def test_crear_usuario_sin_password(client):
+    r = client.post("/usuarios/", json={"name": "Ana", "email": "ana@correo.cl"})
+    error = assert_error(r, 422, "VALIDATION_ERROR")
+    assert any(d["field"] == "password" for d in error["details"])
+
+
+def test_crear_usuario_password_de_11_caracteres(client):
+    r = client.post(
+        "/usuarios/", json={"name": "Ana", "email": "ana@correo.cl", "password": "x" * 11}
+    )
+    error = assert_error(r, 422, "VALIDATION_ERROR")
+    assert any(d["field"] == "password" for d in error["details"])
+
+
+def test_crear_usuario_campo_extra(client):
+    r = client.post(
+        "/usuarios/",
+        json={
+            "name": "Ana",
+            "email": "ana@correo.cl",
+            "password": CLAVE_VALIDA,
+            "role": "admin",
+        },
+    )
+    assert_error(r, 422, "VALIDATION_ERROR")
 
 
 def test_id_no_numerico(client):

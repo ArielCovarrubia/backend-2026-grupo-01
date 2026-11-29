@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from app.infrastructure.database import Base
@@ -8,6 +8,10 @@ from app.infrastructure.database import Base
 
 class HabitoModel(Base):
     __tablename__ = "habitos"
+    __table_args__ = (
+        UniqueConstraint("usuario_id", "nombre", name="uq_habitos_usuario_nombre"),
+        {"sqlite_autoincrement": True},
+    )
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     usuario_id = Column(
