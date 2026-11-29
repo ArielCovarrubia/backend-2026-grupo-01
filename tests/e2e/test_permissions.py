@@ -3,13 +3,15 @@ import uuid
 
 import pytest
 
+from tests.e2e.support import skip_or_fail
+
 
 @pytest.mark.e2e
 def test_unauthenticated_user_owner_and_admin_permissions(api_client):
     admin_email = os.getenv("ADMIN_EMAIL") or os.getenv("SEED_ADMIN_EMAIL", "admin@example.com")
     admin_password = os.getenv("ADMIN_PASSWORD") or os.getenv("SEED_ADMIN_PASSWORD")
     if not admin_password:
-        pytest.skip("Define ADMIN_PASSWORD o SEED_ADMIN_PASSWORD para usar el admin sembrado.")
+        skip_or_fail("Define ADMIN_PASSWORD o SEED_ADMIN_PASSWORD para usar el admin sembrado.")
 
     suffix = uuid.uuid4().hex
     owner_email = f"e2e-owner-{suffix}@example.com"
