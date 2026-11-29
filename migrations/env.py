@@ -38,10 +38,21 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
+        if connection.dialect.name == "sqlite":
+            # El modo batch recrea tablas; con claves foráneas activas, borrar una tabla
+            # padre dispararía CASCADE o RESTRICT sobre sus hijas. Se desactivan durante
+            # la migración y se verifica la integridad al final.
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            connection.commit()
         context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()
+
+        if connection.dialect.name == "sqlite":
+            violaciones = connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+            if violaciones:
+                raise RuntimeError(f"La migración dejó claves foráneas inválidas: {violaciones}")
 
 
 if context.is_offline_mode():
