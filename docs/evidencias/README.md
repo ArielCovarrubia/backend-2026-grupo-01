@@ -8,7 +8,7 @@ Las salidas de verificación de esta carpeta se generaron contra el commit indic
 | --- | --- | --- | --- |
 | Retroalimentación | [docs/retroalimentacion.md](../retroalimentacion.md) | `abea5eb` | Pendiente de observaciones reales del docente |
 | Capas y documentación | `app/`, [README.md](../../README.md), [docs/ci.md](../ci.md) | `99d5bbe`, `af964ab` | Parcial; revisar contra la rúbrica completa |
-| Contenedores | [Dockerfile](../../Dockerfile), [docker-compose.yml](../../docker-compose.yml) | `81be301`, `9db51be` | Parcial; la construcción local no se ejecutó porque Docker no está instalado |
+| Contenedores | [Dockerfile](../../Dockerfile), [docker-compose.yml](../../docker-compose.yml), [verificación](docker_compose_verification.txt) | `9b2d38c` | Cumplido: build desde copia limpia, migraciones, seeder y datos persistentes al recrear la API |
 | Registro, login y permisos | `tests/api/test_auth_flows.py`, `tests/api/test_auth_authorization.py`, `tests/e2e/test_permissions.py` | `c609a9d`, `e7b86c9` | Parcial; pruebas API pasan, E2E no disponible en esta captura |
 | JWT, refresh y logout | `tests/unit/test_auth_security.py`, `tests/integration/test_user_auth_persistence.py`, `tests/api/test_auth_flows.py` | `7dfb92a`, `c154920`, `11d53ed` | Parcial; la suite contiene un xfail de logout global |
 | Recuperación de contraseña | `tests/api/test_auth_flows.py`, `tests/integration/test_data_integrity.py`, `tests/e2e/test_password_recovery.py` | `c609a9d`, `11d53ed`, `e7b86c9` | Parcial; E2E requiere API y Mailpit levantados |
