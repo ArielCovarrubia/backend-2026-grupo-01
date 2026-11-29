@@ -1,0 +1,78 @@
+# Verificación de contenedores desde una copia limpia
+Fecha: 2026-11-29 20:02:55 -0300
+Commit: 9b2d38c6446b7f96ce79b78db9ad49612d7e0160
+Docker version 29.7.2, build a7dcaa6
+Docker Compose version v5.4.0
+
+## 1. Construir e iniciar (docker compose up --build -d)
+ Container backend-adminer-1 Creating 
+ Container backend-api-1 Created 
+ Container backend-adminer-1 Created 
+ Container backend-mailpit-1 Starting 
+ Container backend-db-1 Starting 
+ Container backend-db-1 Started 
+ Container backend-db-1 Waiting 
+ Container backend-db-1 Waiting 
+ Container backend-mailpit-1 Started 
+ Container backend-db-1 Healthy 
+ Container backend-api-1 Starting 
+ Container backend-db-1 Healthy 
+ Container backend-adminer-1 Starting 
+ Container backend-api-1 Started 
+ Container backend-adminer-1 Started 
+{"status":"ok","database":"ok"}
+
+## 2. Estado de los servicios (docker compose ps)
+SERVICE   IMAGE                     STATUS                    PORTS
+adminer   adminer:5                 Up 6 seconds              127.0.0.1:8080->8080/tcp
+api       backend-api               Up 6 seconds (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+db        postgres:16-alpine        Up 12 seconds (healthy)   5432/tcp
+mailpit   axllent/mailpit:v1.32.0   Up 12 seconds (healthy)   1025/tcp, 1110/tcp, 127.0.0.1:8025->8025/tcp
+
+## 3. Migraciones aplicadas al iniciar (alembic current)
+98f8416d9531 (head)
+
+## 4. Seeder
+<frozen runpy>:130: RuntimeWarning: 'app.infrastructure.seeders.seed' found in sys.modules after import of package 'app.infrastructure.seeders', but prior to execution of 'app.infrastructure.seeders.seed'; this may result in unpredictable behaviour
+Cuentas y datos de demostración listos.
+
+## 5. Datos antes de recrear la API
+Login del admin: OK
+Categorías guardadas: 3
+
+## 6. Recrear la API (docker compose up -d --force-recreate api)
+ Container backend-api-1 Recreated 
+ Container backend-db-1 Waiting 
+ Container backend-db-1 Healthy 
+ Container backend-api-1 Starting 
+ Container backend-api-1 Started 
+{"status":"ok","database":"ok"}
+Login del admin: OK
+Categorías guardadas: 3
+
+## 7. Detener y volver a iniciar todo (docker compose down / up -d)
+ Container backend-db-1 Stopped 
+ Container backend-db-1 Removing 
+ Container backend-db-1 Removed 
+ Network backend_default Removing 
+ Network backend_default Removed 
+ Container backend-db-1 Healthy 
+ Container backend-adminer-1 Starting 
+ Container backend-api-1 Starting 
+ Container backend-adminer-1 Started 
+ Container backend-api-1 Started 
+{"status":"ok","database":"ok"}
+Login del admin: OK
+Categorías guardadas: 3
+
+## 8. Logs de la API (últimas 15 líneas)
+api-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+api-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+api-1  | INFO:     Started server process [1]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | INFO:     127.0.0.1:52382 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     172.19.0.1:47428 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     172.19.0.1:47430 - "POST /auth/login HTTP/1.1" 200 OK
+api-1  | INFO:     172.19.0.1:47442 - "GET /categorias/ HTTP/1.1" 200 OK
