@@ -270,6 +270,31 @@ Para detener los contenedores y borrar también el volumen de la base de datos (
 docker compose down -v
 ```
 
+## Publicar la imagen en GitHub Container Registry (GHCR)
+
+El workflow `.github/workflows/publish-ghcr.yml` construye la imagen usando el `Dockerfile` y la publica en GHCR cuando se suben cambios a `main` o una etiqueta `v*`. No hace falta crear un Personal Access Token: GitHub Actions usa `GITHUB_TOKEN` con permiso de escritura para paquetes.
+
+### Pasos para publicarla
+1. Guarda y sube el workflow junto con cualquier otro cambio a una rama de tu repositorio.
+2. Abre un pull request hacia `main` y fusiónalo. La publicación no ocurre al subir cambios a una rama distinta de `main`.
+3. En GitHub, abre la pestaña **Actions**, selecciona **Publish container image to GHCR** y revisa que la ejecución haya terminado correctamente.
+4. Abre **Packages** en el perfil u organización que contiene el repositorio y selecciona `backend-2026-grupo-01`.
+5. Para que cualquiera pueda descargar la imagen, entra a la configuración del paquete (**Package settings**), busca **Change visibility** y selecciona **Public**. La visibilidad del repositorio no hace público automáticamente el paquete.
+
+La URL de la imagen es:
+
+```text
+ghcr.io/arielcovarrubia/backend-2026-grupo-01:latest
+```
+
+También se publica una etiqueta única `sha-...` para identificar cada build. Para descargar la imagen pública:
+
+```bash
+docker pull ghcr.io/arielcovarrubia/backend-2026-grupo-01:latest
+```
+
+Esta imagen contiene la API; PostgreSQL, Adminer y Mailpit no se publican en este paquete. Para ejecutar la API se deben configurar sus variables de entorno y una base de datos accesible.
+
 ## Ejecución del proyecto
 Para ejecutar este proyecto localmente desde una copia limpia utilizando `uv`, sigue estos pasos en tu terminal:
 
