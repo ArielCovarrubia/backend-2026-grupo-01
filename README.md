@@ -652,14 +652,17 @@ El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 
 ## Despliegue en Kubero UCT
 
-> **Pendiente (Ariel):** URL, nombre de la aplicación, revisión desplegada y evidencias.
+> Despliegue activo; queda adjuntar las capturas de evidencia.
 
 | Dato | Valor |
 | --- | --- |
-| URL | _pendiente_ |
-| Aplicación | _pendiente_ |
-| Revisión en ejecución | _pendiente (tag `v1.0` / `sha-<commit>`)_ |
-| Salud | `GET <URL>/health` |
+| URL base | `https://habitos-api.inf.uct.cl` |
+| Aplicación | habitos-api |
+| Revisión en ejecución | `sha-c679c21c554a798d0127745a363154246892e0e7` |
+| Salud | [GET /health](https://habitos-api.inf.uct.cl/health) |
+| Swagger/OpenAPI | [Abrir /docs](https://habitos-api.inf.uct.cl/docs) |
+
+La ruta raíz `/` no tiene una página configurada y puede responder 404; esto es esperado. Para comprobar y usar la API, abre `/health` o `/docs`.
 
 La configuración se define como secretos en Kubero, nunca en el repositorio: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM`, `PASSWORD_RESET_URL`, `CORS_ALLOWED_ORIGINS` y `COOKIE_SECURE=true` (HTTPS).
 
