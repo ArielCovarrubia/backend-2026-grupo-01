@@ -14,19 +14,32 @@ from app.presentation.schemas import (
     UsuarioResponse,
     UsuarioUpdate,
 )
-from app.presentation.schemas.habito_schema import HabitoPaginadoResponse
+from app.presentation.schemas.auth_schema import (
+    AuthMeResponse,
+    ForgotPasswordRequest,
+    LoginRequest,
+    ResetPasswordRequest,
+    TokenResponse,
+)
+from app.presentation.schemas.habito_schema import HabitoPaginadoResponse, ProgresoSemanalResponse
 
 ESQUEMAS = [
+    AuthMeResponse,
     CategoriaCreate,
     CategoriaResponse,
     CategoriaUpdate,
+    ForgotPasswordRequest,
     HabitoCreate,
     HabitoPaginadoResponse,
     HabitoResponse,
     HabitoUpdate,
+    LoginRequest,
+    ProgresoSemanalResponse,
     RegistroHabitoCreate,
     RegistroHabitoResponse,
     RegistroHabitoUpdate,
+    ResetPasswordRequest,
+    TokenResponse,
     UsuarioCreate,
     UsuarioResponse,
     UsuarioUpdate,
@@ -76,3 +89,18 @@ def test_todos_los_errores_documentados_tienen_ejemplo(openapi):
 def test_ejemplo_de_creacion_funciona_contra_la_api(client):
     ejemplo = UsuarioCreate.model_config["json_schema_extra"]["examples"][0]
     assert client.post("/usuarios/", json=ejemplo).status_code == 201
+
+
+def test_ejemplos_de_registro_y_login_funcionan_juntos(client_sin_login):
+    registro = UsuarioCreate.model_config["json_schema_extra"]["examples"][0]
+    login = LoginRequest.model_config["json_schema_extra"]["examples"][0]
+    assert client_sin_login.post("/usuarios/", json=registro).status_code == 201
+
+    respuesta = client_sin_login.post("/auth/login", json=login)
+
+    assert respuesta.status_code == 200, respuesta.text
+    assert respuesta.json()["token_type"] == "bearer"
+
+
+def test_swagger_conserva_la_autorizacion_entre_recargas(client):
+    assert "persistAuthorization" in client.get("/docs").text
