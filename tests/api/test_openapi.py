@@ -104,3 +104,20 @@ def test_ejemplos_de_registro_y_login_funcionan_juntos(client_sin_login):
 
 def test_swagger_conserva_la_autorizacion_entre_recargas(client):
     assert "persistAuthorization" in client.get("/docs").text
+
+
+def test_operaciones_protegidas_usan_un_esquema_de_seguridad_publicado(client):
+    esquema = client.get("/openapi.json").json()
+    publicados = set(esquema["components"]["securitySchemes"])
+
+    referenciados = {
+        nombre
+        for operaciones in esquema["paths"].values()
+        for operacion in operaciones.values()
+        for requisito in operacion.get("security", [])
+        for nombre in requisito
+    }
+
+    assert referenciados <= publicados
+    assert esquema["paths"]["/categorias/"]["get"]["security"] == [{"bearerAuth": []}]
+    assert esquema["paths"]["/auth/me"]["get"]["security"] == [{"bearerAuth": []}]
