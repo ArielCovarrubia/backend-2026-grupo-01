@@ -656,13 +656,12 @@ El workflow `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada
 
 **Publicación y despliegue**
 1. `publish-ghcr.yml` publica la imagen `sha-<commit>` en GHCR solo si el CI terminó con éxito.
-2. En Kubero UCT se despliega esa imagen validada de GHCR, identificada por su etiqueta `sha-<commit>` o `v1.0`. Si cualquier control falla, la imagen no se publica y no hay revisión nueva que desplegar.
-
+2. La promoción a Kubero UCT es manual: se actualiza la aplicación con una revisión que ya pasó el CI. Si cualquier control falla, la imagen no se publica en GHCR y esa revisión no se promueve.
 El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 
 ## Despliegue en Kubero UCT
 
-> Despliegue activo. La revisión en ejecución corresponde a una imagen publicada en GHCR después de un CI exitoso.
+> Despliegue activo. La promoción a Kubero se hace manualmente con una revisión que ya pasó el CI; no está conectada automáticamente al pipeline.
 
 | Dato | Valor |
 | --- | --- |
@@ -679,7 +678,7 @@ Comprobación de disponibilidad:
 curl https://habitos-api.inf.uct.cl/health     # {"status":"ok","database":"ok"}
 ```
 
-Los logs se revisan en el panel de Kubero UCT, en la aplicación `habitos-api`. La API no escribe contraseñas, tokens ni secretos en los logs.
+Los logs se revisan en el panel de Kubero UCT, en la sección **Logs** de la aplicación `habitos-api`. La API solo registra la línea de acceso de cada petición (método, ruta y código) y un aviso si falla el envío del correo de recuperación; no escribe contraseñas, tokens ni secretos.
 
 La configuración se define como secretos en Kubero, nunca en el repositorio: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM`, `PASSWORD_RESET_URL`, `CORS_ALLOWED_ORIGINS` y `COOKIE_SECURE=true` (HTTPS).
 
