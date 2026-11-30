@@ -70,6 +70,22 @@ def test_eliminar_usuario(client, usuario):
     assert_error(client.get(f"/usuarios/{usuario['id']}"), 404, "RESOURCE_NOT_FOUND")
 
 
+def test_eliminar_usuario_con_habitos_archivados_elimina_su_historial(
+    client,
+    user,
+    habito,
+    registro,
+):
+    assert client.delete(f"/habitos/{habito['id']}").status_code == 204
+
+    respuesta = client.delete(f"/usuarios/{user.id}")
+
+    assert respuesta.status_code == 204
+    assert_error(client.get(f"/usuarios/{user.id}"), 404, "RESOURCE_NOT_FOUND")
+    assert_error(client.get(f"/habitos/{habito['id']}"), 404, "RESOURCE_NOT_FOUND")
+    assert_error(client.get(f"/registros/{registro['id']}"), 404, "RESOURCE_NOT_FOUND")
+
+
 def test_crear_usuario_email_duplicado(client, usuario):
     r = client.post(
         "/usuarios/", json={"name": "Otro", "email": usuario["email"], "password": CLAVE_VALIDA}

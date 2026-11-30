@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.application.services.auth_service import hash_password
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError
+from app.domain.habito import EstadoHabito
 from app.domain.usuario import Usuario
 from app.infrastructure.repositories import habito_repository, usuario_repository
 
@@ -70,7 +71,12 @@ def eliminar_usuario(usuario_id: int, db: Session | None = None) -> None:
         raise RecursoNoEncontradoError(f"No existe un usuario con el ID {usuario_id}.")
 
     habitos_usuario = habito_repository.listar_por_usuario(usuario_id, db=db)
-    if habitos_usuario:
-        raise ConflictoError("No se puede eliminar el usuario porque tiene hábitos asociados.")
+    habitos_no_archivados = [
+        habito for habito in habitos_usuario if habito.estado != EstadoHabito.ARCHIVADO
+    ]
+    if habitos_no_archivados:
+        raise ConflictoError(
+            "No se puede eliminar el usuario mientras tenga hábitos activos o pausados."
+        )
 
     usuario_repository.eliminar(usuario_id, db=db)

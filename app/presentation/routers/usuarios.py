@@ -104,11 +104,14 @@ def actualizar_usuario(
     "/{usuario_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Eliminar usuario",
-    description="Elimina un usuario siempre que no tenga hábitos asociados.",
+    description=(
+        "Elimina un usuario si no tiene hábitos activos o pausados. "
+        "Los hábitos archivados y sus registros se eliminan junto con la cuenta."
+    ),
     responses={
         204: {"description": "Usuario eliminado correctamente."},
         404: {"description": "Usuario no encontrado."},
-        409: {"description": "Conflicto: el usuario tiene hábitos asociados."},
+        409: {"description": "Conflicto: el usuario tiene hábitos activos o pausados."},
     },
 )
 def eliminar_usuario(
