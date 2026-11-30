@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from tests.conftest import assert_error
@@ -20,10 +22,18 @@ def test_crear_registro(client, habito, ayer):
 
 
 def test_crear_registro_hoy_es_valido(client, habito):
-    from datetime import date
-
     r = client.post("/registros/", json=_body(habito["id"], date.today().isoformat()))
     assert r.status_code == 201
+
+
+def test_fecha_minima_registro_permitida(client, habito):
+    response = client.post("/registros/", json=_body(habito["id"], "2000-01-01"))
+    assert response.status_code == 201
+
+
+def test_fecha_anterior_a_minima_rechazada(client, habito):
+    response = client.post("/registros/", json=_body(habito["id"], "1999-12-31"))
+    assert_error(response, 422, "VALIDATION_ERROR")
 
 
 def test_listar_registros(client, registro):
@@ -55,6 +65,21 @@ def test_actualizar_registro(client, registro):
 def test_eliminar_registro(client, registro):
     assert client.delete(f"/registros/{registro['id']}").status_code == 204
     assert_error(client.get(f"/registros/{registro['id']}"), 404, "RESOURCE_NOT_FOUND")
+
+
+@pytest.mark.parametrize("metodo", ["put", "delete"])
+def test_no_modificar_registro_de_habito_archivado(client, registro, habito, metodo):
+    assert client.delete(f"/habitos/{habito['id']}").status_code == 204
+
+    if metodo == "put":
+        respuesta = client.put(
+            f"/registros/{registro['id']}",
+            json={"nota": "intento de cambio"},
+        )
+    else:
+        respuesta = client.delete(f"/registros/{registro['id']}")
+
+    assert_error(respuesta, 400, "BUSINESS_RULE_ERROR")
 
 
 def test_registro_fecha_futura(client, habito, manana):
