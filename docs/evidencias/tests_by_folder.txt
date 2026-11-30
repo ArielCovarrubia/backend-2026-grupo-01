@@ -1,27 +1,22 @@
-Commit SHA: 6b9fc4de584ab4d161c227b7676fba06b3896776
+Commit SHA: dc30fa6588074480f9bf006ca4fcb9853c50356c
 Command: uv run pytest --collect-only -q per test folder
 
 tests/unit/:
-
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 29 tests collected in 0.02s
 
 tests/integration/:
 
-
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-37 tests collected in 0.03s
+37 tests collected in 0.02s
 
 tests/api/:
-
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 213 tests collected in 0.05s
 
 tests/e2e/:
 
-
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 3 tests collected in 0.01s
-

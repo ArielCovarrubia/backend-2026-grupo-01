@@ -1,10 +1,10 @@
-Commit SHA: 6b9fc4de584ab4d161c227b7676fba06b3896776
+Commit SHA: dc30fa6588074480f9bf006ca4fcb9853c50356c
 Command: uv run pytest -m not e2e --cov=app -q
 Exit code: 0
 
 ........................................................................ [ 25%]
 ........................................................................ [ 51%]
-........................................................................ [ 77%]
+......................................................................x. [ 77%]
 ..s............................................................          [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.15/site-packages/fastapi/testclient.py:1
@@ -18,7 +18,7 @@ _______________ coverage: platform linux, python 3.15.2-final-0 ________________
 Name                                                      Stmts   Miss  Cover   Missing
 ---------------------------------------------------------------------------------------
 app/application/services/__init__.py                          2      0   100%
-app/application/services/auth_service.py                     69     11    84%   39, 54, 104-105, 128-132, 160-161
+app/application/services/auth_service.py                     68     11    84%   39, 54, 104-105, 128-132, 158-159
 app/application/services/categoria_service.py                49      1    98%   69
 app/application/services/habito_service.py                   96      6    94%   118, 155, 158, 176, 188, 197
 app/application/services/health_service.py                    4      0   100%
@@ -43,7 +43,7 @@ app/infrastructure/models/refresh_token_model.py             13      0   100%
 app/infrastructure/models/registro_model.py                  15      0   100%
 app/infrastructure/models/usuario_model.py                   18      0   100%
 app/infrastructure/repositories/__init__.py                   2      0   100%
-app/infrastructure/repositories/auth_repository.py           87     18    79%   57-59, 82-84, 117, 138-139, 155-168, 177, 223-224
+app/infrastructure/repositories/auth_repository.py           83     17    80%   57-59, 82-84, 117, 138-139, 155-168, 214-215
 app/infrastructure/repositories/categoria_repository.py      89     29    67%   12, 23-25, 28, 38, 42-53, 63, 77, 81-88, 98, 107-109, 112, 120, 124-126, 129
 app/infrastructure/repositories/habito_repository.py        117     44    62%   15, 26-28, 31, 35-41, 51, 66, 70-81, 93, 101, 111-113, 116, 120-133, 137-142, 185
 app/infrastructure/repositories/registro_repository.py      101     36    64%   15, 26-28, 31, 41, 45-57, 67, 71-82, 106, 123, 133, 140-142, 145, 153, 157-159, 162, 166-174
@@ -74,6 +74,6 @@ app/presentation/schemas/usuario_schema.py                   34      0   100%
 app/presentation/security/__init__.py                         0      0   100%
 app/presentation/security/cookies.py                         10      0   100%
 ---------------------------------------------------------------------------------------
-TOTAL                                                      1626    204    87%
-Required test coverage of 85.0% reached. Total coverage: 87.45%
-278 passed, 1 skipped, 3 deselected, 1 warning in 310.69s (0:05:10)
+TOTAL                                                      1621    203    87%
+Required test coverage of 85.0% reached. Total coverage: 87.48%
+277 passed, 1 skipped, 3 deselected, 1 xfailed, 1 warning in 307.38s (0:05:07)
