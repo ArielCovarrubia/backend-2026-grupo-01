@@ -85,6 +85,30 @@ def listar_por_habito(habito_id: int, db: Session | None = None) -> list[Registr
             s.close()
 
 
+def contar_completados_en_periodo(
+    *,
+    habito_id: int,
+    desde: date,
+    hasta: date,
+    db: Session | None = None,
+) -> int:
+    s, close = _get_session(db)
+    try:
+        return (
+            s.query(RegistroHabitoModel.id)
+            .filter(
+                RegistroHabitoModel.habito_id == habito_id,
+                RegistroHabitoModel.fecha_registro >= desde,
+                RegistroHabitoModel.fecha_registro <= hasta,
+                RegistroHabitoModel.completado.is_(True),
+            )
+            .count()
+        )
+    finally:
+        if close:
+            s.close()
+
+
 def existe_registro_en_fecha(habito_id: int, fecha: date, db: Session | None = None) -> bool:
     s, close = _get_session(db)
     try:

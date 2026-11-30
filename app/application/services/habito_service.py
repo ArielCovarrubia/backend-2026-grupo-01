@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
 from sqlalchemy.orm import Session
 
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, ReglaNegocioError
@@ -5,8 +8,11 @@ from app.domain.habito import EstadoHabito, Habito
 from app.infrastructure.repositories import (
     categoria_repository,
     habito_repository,
+    registro_repository,
     usuario_repository,
 )
+
+MAX_PAGINA = 10_000
 
 
 def crear_habito(
@@ -57,8 +63,8 @@ def listar_habitos_paginado(
     )
     criterio_orden = ordenar_por or orden or "nombre"
 
-    if pagina < 1:
-        raise ReglaNegocioError("pagina debe ser mayor o igual a 1.")
+    if pagina < 1 or pagina > MAX_PAGINA:
+        raise ReglaNegocioError(f"pagina debe estar entre 1 y {MAX_PAGINA}.")
 
     if cant_limite < 1 or cant_limite > 100:
         raise ReglaNegocioError("limite (o tamano_pagina) debe estar entre 1 y 100.")
@@ -103,6 +109,35 @@ def obtener_habito(habito_id: int, db: Session | None = None) -> Habito:
     if habito is None:
         raise RecursoNoEncontradoError("Hábito no encontrado.")
     return habito
+
+
+def obtener_progreso_semanal(habito_id: int, db: Session | None = None) -> dict:
+    habito = obtener_habito(habito_id, db=db)
+    usuario = usuario_repository.obtener(habito.usuario_id, db=db)
+    if usuario is None:
+        raise RecursoNoEncontradoError("Usuario del hábito no encontrado.")
+
+    zona = ZoneInfo(usuario.zona_horaria or "UTC")
+    hoy = datetime.now(zona).date()
+    semana_inicio = hoy - timedelta(days=hoy.weekday())
+    semana_fin = semana_inicio + timedelta(days=6)
+    completados = registro_repository.contar_completados_en_periodo(
+        habito_id=habito_id,
+        desde=semana_inicio,
+        hasta=semana_fin,
+        db=db,
+    )
+    meta = habito.frecuencia_semanal
+    porcentaje = min(round(completados / meta * 100, 2), 100.0)
+
+    return {
+        "habito_id": habito_id,
+        "semana_inicio": semana_inicio,
+        "semana_fin": semana_fin,
+        "completados": completados,
+        "meta_semanal": meta,
+        "porcentaje": porcentaje,
+    }
 
 
 def actualizar_habito(
