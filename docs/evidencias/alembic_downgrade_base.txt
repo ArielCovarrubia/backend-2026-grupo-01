@@ -1,4 +1,4 @@
-Commit SHA: 44dd0235aabb86800ca5ad8d31a5819523340e35
+Commit SHA: 2b3b2dda9cd2b3885b3a25dc1420d8e6d361d27a
 Command: DATABASE_URL=temporary SQLite; uv run alembic downgrade base
 Database: same temporary SQLite file after upgrade.
 Exit code: 0
