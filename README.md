@@ -698,7 +698,7 @@ curl https://habitos-api.inf.uct.cl/health     # {"status":"ok","database":"ok"}
 
 Los logs se revisan en el panel de Kubero UCT, en la sección **Logs** de la aplicación `habitos-api`. La API registra el inicio del servidor y una línea de acceso por petición (método, ruta y código); no escribe contraseñas, tokens ni secretos. La evidencia exportada está en [`docs/evidencias/kubero_logs.txt`](docs/evidencias/kubero_logs.txt) e incluye el arranque y peticiones a `/docs`, `/openapi.json` y `/health`. Antes de publicar nuevas capturas o logs, comprueba que no contengan credenciales.
 
-La configuración se define como secretos en Kubero, nunca en el repositorio: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM`, `PASSWORD_RESET_URL`, `CORS_ALLOWED_ORIGINS` y `COOKIE_SECURE=true` (HTTPS).
+La configuración se define como variables secretas en Kubero, nunca en el repositorio: `DATABASE_URL`, `JWT_SECRET_KEY`, `COOKIE_SECURE=true` (HTTPS) y `CORS_ALLOWED_ORIGINS=https://habitos-api.inf.uct.cl`, de modo que solo el propio dominio de la API puede llamarla con credenciales desde el navegador. El proyecto no dispone de un servidor SMTP en Kubero UCT, por lo que en Kubero no se configuran `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM` ni `PASSWORD_RESET_URL`: `POST /auth/forgot-password` responde igual (mensaje genérico), registra en los logs que no pudo enviar el correo y no expone el token. El flujo completo de recuperación por correo se demuestra con Docker Compose y Mailpit (ver [Recuperación de contraseña](#recuperación-de-contraseña) y `tests/e2e/test_password_recovery.py`).
 
 El contenedor ejecuta `alembic upgrade head` al iniciar. Las migraciones no borran tablas ni recargan datos, y el seeder solo se ejecuta manualmente la primera vez.
 
@@ -713,6 +713,7 @@ Un `downgrade` puede eliminar columnas y sus datos, por lo que se debe respaldar
 
 - **Ventana del access tras el logout:** `POST /auth/logout` revoca el refresh, pero el access ya emitido sigue válido hasta su `exp` (máximo 15 minutos), según el enfoque visto en clase. Restablecer la contraseña sí lo invalida al instante, porque incrementa `token_version`.
 - **Progreso semanal acotado:** `GET /habitos/{id}/progreso-semanal` calcula solo la semana actual (lunes a domingo); no guarda rachas ni historial de semanas anteriores.
+- **Correo de recuperación en Kubero:** el proyecto no dispone de un servidor SMTP en Kubero UCT, así que en producción la solicitud de recuperación no envía el correo; el canal se demuestra en local con Mailpit, igual que en las pruebas E2E y en el CI.
 - **Trazabilidad en Kubero por tag:** el panel muestra la imagen `v1.0` y la respuesta pública no expone un SHA inmutable del pod; la revisión se identifica por el commit al que apunta ese tag.
 
 ## Contrato de endpoints
