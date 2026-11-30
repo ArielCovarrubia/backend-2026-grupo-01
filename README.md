@@ -598,7 +598,7 @@ Sin token o con un token inválido se responde **401**; con un token válido sin
 | --- | --- | --- | --- | --- |
 | Unitarias | `tests/unit/` | 29 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
 | Integración | `tests/integration/` | 37 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
-| API | `tests/api/` | 227 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
+| API | `tests/api/` | 229 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
 | E2E | `tests/e2e/` | 3 | Acceso y negocio; recuperación leyendo Mailpit; permisos 401, 403 y éxito | `httpx` contra la API levantada y Mailpit |
 
 Los datos de prueba son sintéticos y nunca se usan datos reales de usuarios. Los tokens vencidos se generan con tiempos controlados, sin esperas.
@@ -708,6 +708,12 @@ El contenedor ejecuta `alembic upgrade head` al iniciar. Las migraciones no borr
 3. Comprobar `GET /health` y revisar los logs.
 
 Un `downgrade` puede eliminar columnas y sus datos, por lo que se debe respaldar la base antes de revertir.
+
+## Limitaciones conocidas
+
+- **Ventana del access tras el logout:** `POST /auth/logout` revoca el refresh, pero el access ya emitido sigue válido hasta su `exp` (máximo 15 minutos), según el enfoque visto en clase. Restablecer la contraseña sí lo invalida al instante, porque incrementa `token_version`.
+- **Progreso semanal acotado:** `GET /habitos/{id}/progreso-semanal` calcula solo la semana actual (lunes a domingo); no guarda rachas ni historial de semanas anteriores.
+- **Trazabilidad en Kubero por tag:** el panel muestra la imagen `v1.0` y la respuesta pública no expone un SHA inmutable del pod; la revisión se identifica por el commit al que apunta ese tag.
 
 ## Contrato de endpoints
 Acceso: **Público**; **Auth**, cualquier usuario autenticado; **Dueño**, dueño del recurso o administrador; **Admin**, solo administrador. Todas las rutas protegidas pueden responder además 401 y 403.
