@@ -1,3 +1,4 @@
+import sys  # unused, demo of blocked pipeline
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
