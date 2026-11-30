@@ -5,4 +5,4 @@ Response: {"status":"ok","database":"ok"}
 Published release source: v1.0 -> 44dd0235aabb86800ca5ad8d31a5819523340e35
 Kubero panel image: ghcr.io/arielcovarrubia/backend-2026-grupo-01:v1.0
 Note: the panel shows the image tag, not an immutable pod SHA.
-Restart check: the API was redeployed twice (republished v1.0 image, then CORS_ALLOWED_ORIGINS) and now runs in pod web-66bd6b7f54-5pg8k (started about 03:50), while habitos-db-postgres-0 kept running without restart (12h26m uptime at 03:39); /health reports database ok after the restart.
+Restart check: the API was redeployed twice (republished v1.0 image, then CORS_ALLOWED_ORIGINS) and now runs in pod web-66bd6b7f54-5pg8k (started about 03:50), while habitos-db-postgres-0 kept running without restart (12h26m uptime at 03:39); /health reports database ok and an account created before the restart can still log in (200), so data persisted across the API restart.
