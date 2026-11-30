@@ -1,18 +1,27 @@
-30/11/2026, 1:55:25 a.m. [web-744f694d59/web] INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-30/11/2026, 1:55:25 a.m. [web-744f694d59/web] INFO  [alembic.runtime.migration] Will assume transactional DDL.
-30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Started server process [1]
-30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Waiting for application startup.
-30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Application startup complete.
-30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-30/11/2026, 1:55:37 a.m. [web-744f694d59/web] INFO:     10.42.94.120:53746 - "GET /docs HTTP/1.1" 200 OK
-30/11/2026, 1:55:38 a.m. [web-744f694d59/web] INFO:     10.42.94.120:53746 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 1:55:43 a.m. [web-744f694d59/web] INFO:     10.42.94.120:53746 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 1:56:41 a.m. [web-744f694d59/web] INFO:     10.42.46.140:42552 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 1:56:42 a.m. [web-744f694d59/web] INFO:     10.42.46.140:42552 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-30/11/2026, 2:03:42 a.m. [web-744f694d59/web] INFO:     10.42.46.140:47506 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 2:06:02 a.m. [web-744f694d59/web] INFO:     10.42.229.35:47584 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 2:06:51 a.m. [web-744f694d59/web] INFO:     10.42.100.108:60018 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 2:08:16 a.m. [web-744f694d59/web] INFO:     10.42.100.108:60750 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 2:12:39 a.m. [web-744f694d59/web] INFO:     10.42.229.35:60166 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 2:20:26 a.m. [web-744f694d59/web] INFO:     10.42.46.140:42114 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 2:50:13 a.m. [web-744f694d59/web] INFO:     10.42.94.120:50180 - "GET / HTTP/1.1" 404 Not Found
+30/11/2026, 3:50:20 a.m. [web-66bd6b7f54/web] INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+30/11/2026, 3:50:20 a.m. [web-66bd6b7f54/web] INFO  [alembic.runtime.migration] Will assume transactional DDL.
+30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Started server process [1]
+30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Waiting for application startup.
+30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Application startup complete.
+30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+30/11/2026, 3:51:08 a.m. [web-66bd6b7f54/web] INFO:     10.42.46.140:58278 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 3:51:11 a.m. [web-66bd6b7f54/web] INFO:     10.42.46.140:58278 - "GET /docs HTTP/1.1" 200 OK
+30/11/2026, 3:51:12 a.m. [web-66bd6b7f54/web] INFO:     10.42.46.140:58278 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 3:52:19 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51294 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 3:52:19 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51294 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+30/11/2026, 3:52:24 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /docs HTTP/1.1" 200 OK
+30/11/2026, 3:52:24 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 3:52:25 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 3:52:26 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+30/11/2026, 3:52:27 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 3:53:20 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:57142 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:53:26 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:53638 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:53:42 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:48194 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:53:58 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:58414 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:54:14 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:38920 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:56:49 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.120:38054 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:57:04 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.120:42606 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 3:57:33 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.120:53440 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 4:00:50 a.m. [web-66bd6b7f54/web] INFO:     10.42.100.108:47056 - "GET /docs HTTP/1.1" 200 OK
+30/11/2026, 4:00:51 a.m. [web-66bd6b7f54/web] INFO:     10.42.100.108:47056 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 4:04:36 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:45982 - "GET / HTTP/1.1" 404 Not Found
