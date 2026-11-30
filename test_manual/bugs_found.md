@@ -163,8 +163,8 @@ Registro unificado de los hallazgos de `test_manual/bugs_found.md` y `tests/bugs
 - **Descripción:** El test de persistencia global espera incremento de `token_version` y revocación de todos los refresh tokens.
 - **Pasos para reproducir:** Crear refresh tokens, llamar `revoke_all_sessions` y comprobar usuario/tokens almacenados.
 - **Esperado:** `token_version` aumenta y todos los refresh tokens quedan revocados.
-- **Obtenido:** La prueba todavía queda marcada `xfail` porque el comportamiento esperado no está integrado en el flujo actual.
-- **Estado:** Abierto — `tests/integration/test_account_state_persistence.py`; sin commit correctivo identificado.
+- **Obtenido:** `revoke_all_sessions` revocaba los refresh tokens pero no incrementaba `token_version`, por lo que el access token vigente seguía válido; la prueba estaba marcada `xfail`.
+- **Estado:** Corregido — `revoke_all_sessions` ahora incrementa `token_version` y revoca los refresh en una sola transacción; se quitó el `xfail` de `tests/integration/test_account_state_persistence.py`.
 
 ### HIST-08 — Relación entre completado, medición y unidad pendiente de acuerdo
 
