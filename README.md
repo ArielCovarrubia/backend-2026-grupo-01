@@ -687,10 +687,11 @@ Acceso: **Público**; **Auth**, cualquier usuario autenticado; **Dueño**, dueñ
 | Usuario | GET | `/usuarios/` | Admin | Obtener el listado completo de usuarios | *Ninguno* | 200 OK<br>`list[UsuarioResponse]` |
 | Usuario | GET | `/usuarios/{usuario_id}` | Dueño | Obtener la información de un usuario por su ID | **Path**: `usuario_id` (int) | 200 OK<br>`UsuarioResponse` |
 | Usuario | PUT | `/usuarios/{usuario_id}` | Dueño | Actualizar nombre, email o zona horaria | **Path**: `usuario_id` (int)<br>**Body**: `UsuarioUpdate` | 200 OK<br>`UsuarioResponse` |
-| Usuario | DELETE | `/usuarios/{usuario_id}` | Dueño | Eliminar un usuario sin hábitos asociados | **Path**: `usuario_id` (int) | 204 No Content |
+| Usuario | DELETE | `/usuarios/{usuario_id}` | Dueño | Eliminar un usuario si no tiene hábitos activos o pausados; sus hábitos archivados y registros se eliminan junto con la cuenta | **Path**: `usuario_id` (int) | 204 No Content |
 | Hábitos | POST | `/habitos/` | Auth | Registrar un hábito propio; el admin puede indicar otro usuario | **Body**: `HabitoCreate`<br>**Query**: `usuario_id` (int, solo admin) | 201 Created<br>`HabitoResponse` |
-| Hábitos | GET | `/habitos/` | Auth | Consultar hábitos con filtro, orden y paginación (primero filtra, luego ordena y al final pagina). Un usuario solo ve los suyos | **Query**:<br>- `usuario_id` (int, opcional, solo admin)<br>- `categoria_id` (int, opcional)<br>- `estado` (`ACTIVO`, `PAUSADO` o `ARCHIVADO`, opcional)<br>- `ordenar_por` (`nombre`, `frecuencia_semanal` o `fecha_creacion`; default: `nombre`)<br>- `direccion` (`asc` o `desc`; default: `asc`)<br>- `pagina` (int ≥ 1, default: 1)<br>- `limite` (int entre 1 y 100, default: 10)<br>Alias aceptados: `orden` = `ordenar_por`, `tamano_pagina` = `limite` | 200 OK<br>`HabitoPaginadoResponse` (`items`, `total`, `pagina`, `limite`, `total_paginas`) |
+| Hábitos | GET | `/habitos/` | Auth | Consultar hábitos con filtro, orden y paginación (primero filtra, luego ordena y al final pagina). Un usuario solo ve los suyos | **Query**:<br>- `usuario_id` (int, opcional, solo admin)<br>- `categoria_id` (int, opcional)<br>- `estado` (`ACTIVO`, `PAUSADO` o `ARCHIVADO`, opcional)<br>- `ordenar_por` (`nombre`, `frecuencia_semanal` o `fecha_creacion`; default: `nombre`)<br>- `direccion` (`asc` o `desc`; default: `asc`)<br>- `pagina` (int entre 1 y 10.000, default: 1)<br>- `limite` (int entre 1 y 100, default: 10)<br>Alias aceptados: `orden` = `ordenar_por`, `tamano_pagina` = `limite` | 200 OK<br>`HabitoPaginadoResponse` (`items`, `total`, `pagina`, `limite`, `total_paginas`) |
 | Hábitos | GET | `/habitos/{habito_id}` | Dueño | Obtener los detalles de un hábito específico | **Path**: `habito_id` (int) | 200 OK<br>`HabitoResponse` |
+| Hábitos | GET | `/habitos/{habito_id}/progreso-semanal` | Dueño | Comparar los registros completados de lunes a domingo con la meta semanal del hábito; el porcentaje tiene un máximo de 100% | **Path**: `habito_id` (int) | 200 OK<br>`ProgresoSemanalResponse` (`habito_id`, `semana_inicio`, `semana_fin`, `completados`, `meta_semanal`, `porcentaje`) |
 | Hábitos | PUT | `/habitos/{habito_id}` | Dueño | Modificar los datos de un hábito existente | **Path**: `habito_id` (int)<br>**Body**: `HabitoUpdate` | 200 OK<br>`HabitoResponse` |
 | Hábitos | DELETE | `/habitos/{habito_id}` | Dueño | Archivar un hábito (borrado lógico: cambia su estado a `ARCHIVADO` y conserva sus registros) | **Path**: `habito_id` (int) | 204 No Content |
 | Hábitos | POST | `/habitos/{habito_id}/desarchivar` | Dueño | Reactivar un hábito archivado | **Path**: `habito_id` (int) | 200 OK<br>`HabitoResponse` |
@@ -707,16 +708,17 @@ Acceso: **Público**; **Auth**, cualquier usuario autenticado; **Dueño**, dueñ
 | Categorías | POST | `/categorias/{categoria_id}/activar` | Admin | Reactivar una categoría | **Path**: `categoria_id` (int) | 200 OK<br>`CategoriaResponse` |
 | Salud | GET | `/health` | Público | Verificar que la API y la base de datos respondan | *Ninguno* | 200 OK<br>`HealthResponse` (503 si la BD no responde) |
 
-En total: 22 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de autenticación y 1 de salud.
+En total: 23 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de autenticación y 1 de salud.
 
 ### Reglas de negocio
-1. No se registra el cumplimiento en una fecha futura, calculada con la zona horaria del usuario.
+1. La fecha de un registro debe estar entre `2000-01-01` y hoy, calculado con la zona horaria del usuario.
 2. Un hábito tiene como máximo un registro por fecha.
-3. No se crean registros para hábitos archivados o pausados, y un hábito archivado no se modifica hasta desarchivarlo.
+3. No se crean registros para hábitos archivados o pausados. Los registros de un hábito archivado no se editan ni se eliminan; el hábito debe desarchivarse primero.
 4. Un usuario no repite nombres de hábito (sin distinguir mayúsculas).
 5. No se asocian hábitos a categorías inactivas ni se desarchiva un hábito de una categoría inactiva.
-6. No se elimina una categoría con hábitos (400) ni un usuario con hábitos (409).
+6. No se elimina una categoría con hábitos (400). No se elimina un usuario con hábitos activos o pausados (409); si todos están archivados, la cuenta, sus hábitos y registros se eliminan permanentemente.
 7. Eliminar un hábito lo archiva y conserva su historial.
+8. El progreso semanal considera la semana calendario de lunes a domingo en la zona horaria del dueño del hábito. Solo cuenta registros completados y el porcentaje se limita a 100%.
 
 ### Validaciones (422)
 
@@ -728,6 +730,7 @@ En total: 22 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de
 | `zona_horaria` | Zona horaria IANA válida |
 | `nombre` de hábito / de categoría | 3 a 50 / 3 a 30 caracteres, con espacios normalizados |
 | `frecuencia_semanal` | Entre 1 y 7 |
+| `fecha_registro` | Desde `2000-01-01` hasta hoy en la zona horaria del usuario |
 | `orden_prioridad` | Entre 1 y 5 |
 | `valor_medido` | Entre 0 y 1.000.000, sin `NaN` ni `Infinity` |
 | `nota` / `descripcion` | 1 a 200 caracteres |
