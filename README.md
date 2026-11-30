@@ -86,6 +86,19 @@ El proyecto implementa una estricta separación por responsabilidades para garan
 - **Domain (`app/domain/`)**: Aloja las entidades puras del dominio, enumeraciones, excepciones y reglas de negocio (bloqueo por intentos, versión de token, archivado de hábitos), siendo completamente independiente del framework y de la base de datos.
 - **Infrastructure (`app/infrastructure/`)**: Implementa la conexión y gestión de la base de datos con SQLAlchemy (`database.py`), los modelos ORM (`models/`), los mappers de conversión (`mappers/`), el acceso a datos (`repositories/`), los seeders iniciales (`seeders/`), la seguridad técnica (`security/`: hashing, firma de tokens y correo) y las migraciones versionadas con Alembic (`migrations/`).
 
+### Por qué Arquitectura Limpia
+
+Separamos estas responsabilidades para mantener las reglas del negocio aisladas de los detalles técnicos y facilitar las pruebas y el mantenimiento:
+
+| Capa | Por qué existe |
+| --- | --- |
+| Presentación | Traduce HTTP y valida los DTO; así, los detalles de FastAPI y del transporte no se mezclan con las reglas del negocio. |
+| Aplicación | Coordina los casos de uso y aplica el orden del trabajo; los routers no contienen los flujos de negocio. |
+| Dominio | Mantiene las entidades y reglas en Python puro, sin depender de FastAPI ni SQLAlchemy; así se pueden probar sin levantar la API ni la base de datos. |
+| Infraestructura | Concentra PostgreSQL, SQLAlchemy, migraciones, correo y mecanismos criptográficos; cambiar una tecnología no obliga a reescribir las reglas del dominio. |
+
+La Arquitectura Limpia busca que las decisiones de negocio permanezcan estables mientras evolucionan la API o las herramientas de persistencia e integración. Cada capa tiene una responsabilidad explícita y los detalles técnicos quedan fuera del dominio.
+
 ### Separación de la seguridad
 
 | Responsabilidad | Archivo |
@@ -585,7 +598,7 @@ Sin token o con un token inválido se responde **401**; con un token válido sin
 | --- | --- | --- | --- | --- |
 | Unitarias | `tests/unit/` | 29 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
 | Integración | `tests/integration/` | 37 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
-| API | `tests/api/` | 213 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
+| API | `tests/api/` | 227 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
 | E2E | `tests/e2e/` | 3 | Acceso y negocio; recuperación leyendo Mailpit; permisos 401, 403 y éxito | `httpx` contra la API levantada y Mailpit |
 
 Los datos de prueba son sintéticos y nunca se usan datos reales de usuarios. Los tokens vencidos se generan con tiempos controlados, sin esperas.
@@ -667,18 +680,23 @@ El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 | --- | --- |
 | URL base | `https://habitos-api.inf.uct.cl` |
 | Aplicación | habitos-api |
-| Revisión en ejecución | `sha-53e8ea06fdabe40a71ad4b81a8fae741651a23a0` |
-| Salud | [GET /health](https://habitos-api.inf.uct.cl/health) |
+| Imagen promovida en Kubero | `ghcr.io/arielcovarrubia/backend-2026-grupo-01:v1.0` |
+| SHA publicado por el tag `v1.0` | `a512a9599cadb48f1cdcd7990a435a929914b771` |
+| Salud | [GET /health](https://habitos-api.inf.uct.cl/health) — HTTP 200 (`{"status":"ok","database":"ok"}`) |
 | Swagger/OpenAPI | [Abrir /docs](https://habitos-api.inf.uct.cl/docs) |
+| Evidencia de salud | [`docs/evidencias/kubero_health.txt`](docs/evidencias/kubero_health.txt) |
+| Evidencia de logs | [`docs/evidencias/kubero_logs.txt`](docs/evidencias/kubero_logs.txt) |
 
 La ruta raíz `/` no tiene una página configurada y puede responder 404; esto es esperado. Para comprobar y usar la API, abre `/health` o `/docs`.
+
+El panel muestra la imagen `v1.0`; el SHA de la tabla es el commit al que apunta ese tag. La respuesta pública no expone un SHA inmutable del pod.
 
 Comprobación de disponibilidad:
 ```bash
 curl https://habitos-api.inf.uct.cl/health     # {"status":"ok","database":"ok"}
 ```
 
-Los logs se revisan en el panel de Kubero UCT, en la sección **Logs** de la aplicación `habitos-api`. La API solo registra la línea de acceso de cada petición (método, ruta y código) y un aviso si falla el envío del correo de recuperación; no escribe contraseñas, tokens ni secretos.
+Los logs se revisan en el panel de Kubero UCT, en la sección **Logs** de la aplicación `habitos-api`. La API registra el inicio del servidor y una línea de acceso por petición (método, ruta y código); no escribe contraseñas, tokens ni secretos. La evidencia exportada está en [`docs/evidencias/kubero_logs.txt`](docs/evidencias/kubero_logs.txt) e incluye el arranque y peticiones a `/docs`, `/openapi.json` y `/health`. Antes de publicar nuevas capturas o logs, comprueba que no contengan credenciales.
 
 La configuración se define como secretos en Kubero, nunca en el repositorio: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM`, `PASSWORD_RESET_URL`, `CORS_ALLOWED_ORIGINS` y `COOKIE_SECURE=true` (HTTPS).
 

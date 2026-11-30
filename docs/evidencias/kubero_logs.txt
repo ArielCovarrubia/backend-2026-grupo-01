@@ -1,0 +1,18 @@
+30/11/2026, 1:55:25 a.m. [web-744f694d59/web] INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+30/11/2026, 1:55:25 a.m. [web-744f694d59/web] INFO  [alembic.runtime.migration] Will assume transactional DDL.
+30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Started server process [1]
+30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Waiting for application startup.
+30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Application startup complete.
+30/11/2026, 1:55:36 a.m. [web-744f694d59/web] INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+30/11/2026, 1:55:37 a.m. [web-744f694d59/web] INFO:     10.42.94.120:53746 - "GET /docs HTTP/1.1" 200 OK
+30/11/2026, 1:55:38 a.m. [web-744f694d59/web] INFO:     10.42.94.120:53746 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 1:55:43 a.m. [web-744f694d59/web] INFO:     10.42.94.120:53746 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 1:56:41 a.m. [web-744f694d59/web] INFO:     10.42.46.140:42552 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 1:56:42 a.m. [web-744f694d59/web] INFO:     10.42.46.140:42552 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+30/11/2026, 2:03:42 a.m. [web-744f694d59/web] INFO:     10.42.46.140:47506 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 2:06:02 a.m. [web-744f694d59/web] INFO:     10.42.229.35:47584 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 2:06:51 a.m. [web-744f694d59/web] INFO:     10.42.100.108:60018 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 2:08:16 a.m. [web-744f694d59/web] INFO:     10.42.100.108:60750 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 2:12:39 a.m. [web-744f694d59/web] INFO:     10.42.229.35:60166 - "GET /health HTTP/1.1" 200 OK
+30/11/2026, 2:20:26 a.m. [web-744f694d59/web] INFO:     10.42.46.140:42114 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 2:50:13 a.m. [web-744f694d59/web] INFO:     10.42.94.120:50180 - "GET / HTTP/1.1" 404 Not Found

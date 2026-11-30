@@ -1,5 +1,6 @@
-Commit SHA: dc30fa6588074480f9bf006ca4fcb9853c50356c
-Command: env DATABASE_URL=sqlite:////tmp/ev.db uv run alembic upgrade head
+Commit SHA: a512a9599cadb48f1cdcd7990a435a929914b771
+Command: DATABASE_URL=temporary SQLite; uv run alembic upgrade head
+Database: unique temporary SQLite file, removed after verification.
 Exit code: 0
 
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
