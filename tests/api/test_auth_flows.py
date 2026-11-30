@@ -94,3 +94,72 @@ def test_admin_category_route_requires_admin_access(client_sin_login, user, admi
         headers={"Authorization": f"Bearer {create_access_token(admin_user.id)}"},
     )
     assert admin.status_code == 201
+
+
+def _registrar_y_obtener(client, session, email, password):
+    from app.infrastructure.repositories import usuario_repository
+
+    registro = client.post(
+        "/usuarios/", json={"name": "Ana Example", "email": email, "password": password}
+    )
+    assert registro.status_code == 201, registro.text
+    return usuario_repository.obtener_por_email(email, db=session)
+
+
+def _login_status(client, email, password):
+    return client.post("/auth/login", json={"email": email, "password": password}).status_code
+
+
+@pytest.mark.api
+def test_reset_password_rejects_altered_expired_or_wrong_purpose_token(client_sin_login, session):
+    from datetime import timedelta
+
+    from app.application.services.auth_service import create_access_token, create_reset_token
+    from app.infrastructure.security.tokens import encode_token
+
+    email, original, nueva = "reset-invalid@x.cl", "original-password-123", "attacker-password-123"
+    usuario = _registrar_y_obtener(client_sin_login, session, email, original)
+
+    valido = create_reset_token(usuario, session)
+    cabecera, cuerpo, firma = valido.split(".")
+    tokens_invalidos = {
+        "alterado": f"{cabecera}.{cuerpo}.{firma[:-4]}{'AAAA' if firma[-4:] != 'AAAA' else 'BBBB'}",
+        "vencido": encode_token(usuario.id, "reset", timedelta(minutes=-1)),
+        "otro_proposito": create_access_token(usuario.id, usuario.token_version),
+    }
+
+    for caso, token in tokens_invalidos.items():
+        respuesta = client_sin_login.post(
+            "/auth/reset-password", json={"token": token, "password": nueva}
+        )
+        assert respuesta.status_code == 400, f"{caso}: {respuesta.text}"
+
+    assert _login_status(client_sin_login, email, original) == 200
+    assert _login_status(client_sin_login, email, nueva) == 401
+
+
+@pytest.mark.api
+def test_reset_password_cannot_target_another_account(client_sin_login, session):
+    from app.application.services.auth_service import create_reset_token
+
+    email_a, clave_a = "reset-owner@x.cl", "owner-password-123"
+    email_b, clave_b = "reset-victim@x.cl", "victim-password-123"
+    usuario_a = _registrar_y_obtener(client_sin_login, session, email_a, clave_a)
+    usuario_b = _registrar_y_obtener(client_sin_login, session, email_b, clave_b)
+    token_a = create_reset_token(usuario_a, session)
+    nueva = "changed-password-123"
+
+    for campo_extra in ({"usuario_id": usuario_b.id}, {"email": email_b}):
+        respuesta = client_sin_login.post(
+            "/auth/reset-password", json={"token": token_a, "password": nueva, **campo_extra}
+        )
+        assert respuesta.status_code == 422, respuesta.text
+
+    cambio = client_sin_login.post(
+        "/auth/reset-password", json={"token": token_a, "password": nueva}
+    )
+    assert cambio.status_code == 200, cambio.text
+
+    assert _login_status(client_sin_login, email_b, clave_b) == 200
+    assert _login_status(client_sin_login, email_b, nueva) == 401
+    assert _login_status(client_sin_login, email_a, nueva) == 200
