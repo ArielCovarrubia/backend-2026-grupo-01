@@ -17,7 +17,7 @@ class UsuarioCreate(BaseModel):
             "examples": [
                 {
                     "name": "Ana Pérez",
-                    "email": "ana.perez@uct.cl",
+                    "email": "ana.perez@example.com",
                     "password": "clave-segura-2026",
                 }
             ]
@@ -68,7 +68,7 @@ class UsuarioResponse(BaseModel):
                 {
                     "id": 4,
                     "name": "Ana Pérez",
-                    "email": "ana.perez@uct.cl",
+                    "email": "ana.perez@example.com",
                     "fecha_registro": "2026-11-02T10:30:00",
                     "zona_horaria": "America/Santiago",
                 }

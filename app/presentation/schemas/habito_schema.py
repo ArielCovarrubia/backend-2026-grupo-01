@@ -107,6 +107,21 @@ class HabitoPaginadoResponse(BaseModel):
 
 
 class ProgresoSemanalResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "habito_id": 1,
+                    "semana_inicio": "2026-11-30",
+                    "semana_fin": "2026-12-06",
+                    "completados": 3,
+                    "meta_semanal": 5,
+                    "porcentaje": 60.0,
+                }
+            ]
+        }
+    )
+
     habito_id: int
     semana_inicio: date
     semana_fin: date

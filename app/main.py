@@ -31,6 +31,7 @@ app = FastAPI(
         '`{"error": {"code", "message", "details"}}`.'
     ),
     version="1.0.0",
+    swagger_ui_parameters={"persistAuthorization": True},
 )
 
 app.add_middleware(
