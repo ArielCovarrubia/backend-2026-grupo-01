@@ -583,9 +583,9 @@ Sin token o con un token inválido se responde **401**; con un token válido sin
 
 | Nivel | Carpeta | Casos | Qué cubre | Condiciones |
 | --- | --- | --- | --- | --- |
-| Unitarias | `tests/unit/` | 22 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
-| Integración | `tests/integration/` | 35 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
-| API | `tests/api/` | 206 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
+| Unitarias | `tests/unit/` | 29 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
+| Integración | `tests/integration/` | 37 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
+| API | `tests/api/` | 213 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
 | E2E | `tests/e2e/` | 3 | Acceso y negocio; recuperación leyendo Mailpit; permisos 401, 403 y éxito | `httpx` contra la API levantada y Mailpit |
 
 Los datos de prueba son sintéticos y nunca se usan datos reales de usuarios. Los tokens vencidos se generan con tiempos controlados, sin esperas.
@@ -640,19 +640,28 @@ deactivate
 ```
 
 ## Integración continua (CI/CD)
-El workflow `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`. Los pasos son secuenciales y un fallo detiene los siguientes:
+El workflow `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`. Tiene dos jobs; el segundo solo corre si el primero pasó, y un fallo detiene los pasos siguientes.
 
+**Job `verify`**
 1. Instala las dependencias fijadas con `uv sync --frozen` y genera un secreto JWT de prueba propio del job.
 2. Ejecuta Ruff (linter) y verifica el formato.
-3. Ejecuta las pruebas con cobertura contra PostgreSQL 16 como servicio.
-4. Construye la imagen etiquetada con el SHA del commit.
+3. Ejecuta las pruebas unitarias, de integración y de API con cobertura (`pytest -m "not e2e"`) contra PostgreSQL 16 como servicio.
+4. Construye la imagen etiquetada con el SHA del commit, sin publicarla.
 5. Publica el reporte de cobertura como artifact.
+
+**Job `e2e`**
+1. Crea un `.env` con secretos aleatorios generados en el job (enmascarados en los logs).
+2. Levanta la API, PostgreSQL y Mailpit con Docker Compose, espera `/health` y ejecuta el seeder.
+3. Ejecuta `pytest tests/e2e` con `E2E_REQUIRED=true`: si la API o Mailpit no responden, la prueba falla en lugar de omitirse.
+4. Sube `e2e-results.xml` como artifact y apaga los contenedores siempre.
+
+**Publicación condicionada de la imagen.** `.github/workflows/publish-ghcr.yml` no publica por sí solo en cada push: se dispara cuando el workflow `CI` termina y solo continúa si fue exitoso sobre un push a `main`. Para un tag `v*` o una ejecución manual, primero comprueba que exista un CI exitoso para ese mismo commit. Si el CI falla, no se publica nada.
 
 El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 
 ## Despliegue en Kubero UCT
 
-> Despliegue activo; queda adjuntar las capturas de evidencia.
+> Despliegue activo. La evidencia (`/health` y logs sin secretos) se guarda en [`docs/evidencias/`](docs/evidencias/README.md).
 
 | Dato | Valor |
 | --- | --- |
@@ -748,20 +757,22 @@ En total: 23 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de
 
 | Criterio | Estado | Evidencia |
 | --- | --- | --- |
-| 1. Aplicación de retroalimentación | Pendiente de observaciones reales | `docs/retroalimentacion.md` |
+| 1. Aplicación de retroalimentación | Listo: 4 de 4 observaciones corregidas (R-01 a R-04) | `docs/retroalimentacion.md` |
 | 2. Continuidad, capas y documentación | Listo | Este README, `/docs` y diagramas |
 | 3. Contenedores y configuración | Listo | `Dockerfile`, `docker-compose.yml` y `.env.example` |
 | 4. Registro, login y permisos | Listo | `tests/api/test_auth_authorization.py`, `tests/e2e/test_permissions.py` |
 | 5. JWT, refresh y logout | Listo | `tests/unit/test_auth_security.py`, `tests/integration/test_user_auth_persistence.py` |
 | 6. Recuperación con JWT | Listo | `tests/api/test_auth_flows.py`, `tests/e2e/test_password_recovery.py` |
-| 7. Pruebas unitarias | Listo (22 casos) | `tests/unit/` |
-| 8. Pruebas de integración | Listo (35 casos) | `tests/integration/` |
+| 7. Pruebas unitarias | Listo (29 casos) | `tests/unit/` |
+| 8. Pruebas de integración | Listo (37 casos) | `tests/integration/` |
 | 9. Pruebas E2E | Listo (3 escenarios) contra la API levantada | `tests/e2e/` |
-| 10. Calidad y CI/CD | Parcial: los E2E no corren en CI y falta conectar la promoción a Kubero | `.github/workflows/` |
-| 11. Operación en Kubero UCT | Pendiente | [Despliegue en Kubero UCT](#despliegue-en-kubero-uct) |
+| 10. Calidad y CI/CD | Parcial: el CI ejecuta `verify` y `e2e` y la imagen solo se publica tras un CI exitoso; falta conectar la promoción a Kubero y adjuntar las capturas del pipeline | `.github/workflows/`, `docs/ci.md` |
+| 11. Operación en Kubero UCT | Desplegado y operativo (`/health` responde); falta adjuntar la evidencia de `/health` y logs | [Despliegue en Kubero UCT](#despliegue-en-kubero-uct) |
 
 ## Apoyo externo
 Durante el desarrollo se usó apoyo de herramientas de IA conforme a las indicaciones del curso, tales como:
 - Codex / ChatGPT
 - Copilot
 - Claude
+
+Cada integrante revisó el código generado o asistido con estas herramientas y puede explicarlo.
