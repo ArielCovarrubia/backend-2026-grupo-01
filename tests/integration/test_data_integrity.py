@@ -1,12 +1,10 @@
-from datetime import date
-
 import pytest
 
 from app.domain.exceptions import ConflictoError
 
 
 @pytest.mark.integration
-def test_habit_names_are_unique_per_user_and_record_date_is_unique(session, create_user):
+def test_habit_names_are_unique_per_user_and_record_date_is_unique(session, create_user, hoy):
     from app.application.services.categoria_service import crear_categoria
     from app.application.services.habito_service import crear_habito
     from app.application.services.registro_service import crear_registro_habito
@@ -22,14 +20,14 @@ def test_habit_names_are_unique_per_user_and_record_date_is_unique(session, crea
     second_habit = crear_habito(second_user.id, category.id, "Walking", 3, db=session)
     assert second_habit.usuario_id == second_user.id
 
-    record_date = date.today()
+    record_date = hoy
     crear_registro_habito(habit.id, record_date, db=session)
     with pytest.raises(ConflictoError):
         crear_registro_habito(habit.id, record_date, db=session)
 
 
 @pytest.mark.integration
-def test_user_category_habit_and_record_relationships_persist(session, create_user):
+def test_user_category_habit_and_record_relationships_persist(session, create_user, hoy):
     from app.application.services.categoria_service import crear_categoria
     from app.application.services.habito_service import crear_habito
     from app.application.services.registro_service import crear_registro_habito
@@ -43,7 +41,7 @@ def test_user_category_habit_and_record_relationships_persist(session, create_us
     user = create_user(email="relations@x.cl")
     category = crear_categoria("Wellness", "Relationship category", db=session)
     habit = crear_habito(user.id, category.id, "Stretching", 5, db=session)
-    crear_registro_habito(habit.id, date.today(), db=session)
+    crear_registro_habito(habit.id, hoy, db=session)
 
     stored_user = session.query(UsuarioModel).filter_by(id=user.id).one()
     stored_category = session.query(CategoriaModel).filter_by(id=category.id).one()

@@ -8,9 +8,6 @@ from app.infrastructure.database import SessionLocal
 from app.infrastructure.mappers.habito_mapper import habito_a_dominio, habito_a_modelo
 from app.infrastructure.models.habito_model import HabitoModel
 
-_habitos: dict[int, Habito] = {}
-_contador_id = 0
-
 
 def _get_session(db: Session | None) -> tuple[Session, bool]:
     if db is not None:

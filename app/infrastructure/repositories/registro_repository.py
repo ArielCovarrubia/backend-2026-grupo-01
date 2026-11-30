@@ -8,9 +8,6 @@ from app.infrastructure.mappers.registro_mapper import registro_a_dominio, regis
 from app.infrastructure.models.habito_model import HabitoModel
 from app.infrastructure.models.registro_model import RegistroHabitoModel
 
-_registros: dict[int, RegistroHabito] = {}
-_contador_id = 0
-
 
 def _get_session(db: Session | None) -> tuple[Session, bool]:
     if db is not None:
@@ -80,6 +77,30 @@ def listar_por_habito(habito_id: int, db: Session | None = None) -> list[Registr
             .all()
         )
         return [registro_a_dominio(m) for m in modelos]
+    finally:
+        if close:
+            s.close()
+
+
+def contar_completados_en_periodo(
+    *,
+    habito_id: int,
+    desde: date,
+    hasta: date,
+    db: Session | None = None,
+) -> int:
+    s, close = _get_session(db)
+    try:
+        return (
+            s.query(RegistroHabitoModel.id)
+            .filter(
+                RegistroHabitoModel.habito_id == habito_id,
+                RegistroHabitoModel.fecha_registro >= desde,
+                RegistroHabitoModel.fecha_registro <= hasta,
+                RegistroHabitoModel.completado.is_(True),
+            )
+            .count()
+        )
     finally:
         if close:
             s.close()

@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+MIN_FECHA_REGISTRO = date(2000, 1, 1)
+
 
 @dataclass
 class RegistroHabito:

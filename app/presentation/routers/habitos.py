@@ -8,6 +8,7 @@ from app.presentation.schemas.habito_schema import (
     HabitoPaginadoResponse,
     HabitoResponse,
     HabitoUpdate,
+    ProgresoSemanalResponse,
 )
 
 router = APIRouter(
@@ -52,6 +53,25 @@ def crear_habito(
 
 
 @router.get(
+    "/{habito_id}/progreso-semanal",
+    response_model=ProgresoSemanalResponse,
+    summary="Consultar progreso semanal de un hábito",
+    description=(
+        "Compara los registros completados de la semana calendario actual "
+        "con la frecuencia semanal del hábito."
+    ),
+)
+def progreso_semanal_habito(
+    habito_id: int = Path(..., ge=1),
+    db: Session = Depends(get_db),
+    usuario_actual=Depends(get_usuario_actual),
+):
+    habito = habito_service.obtener_habito(habito_id, db=db)
+    require_owner_or_admin(usuario_actual, habito.usuario_id)
+    return habito_service.obtener_progreso_semanal(habito_id, db=db)
+
+
+@router.get(
     "/",
     response_model=HabitoPaginadoResponse,
     summary="Listar hábitos con filtros, ordenamiento y paginación",
@@ -70,7 +90,10 @@ def listar_habitos(
     ),
     orden: str | None = Query(None, description="Alias compatible de ordenar_por"),
     direccion: str = Query("asc", description="Dirección del ordenamiento: asc o desc"),
-    pagina: int = Query(1, description="Número de página (comienza en 1)"),
+    pagina: int = Query(
+        1,
+        description=f"Número de página (1 a {habito_service.MAX_PAGINA})",
+    ),
     limite: int | None = Query(None, description="Cantidad de elementos por página (1 a 100)"),
     tamano_pagina: int | None = Query(None, description="Alias compatible de limite"),
     db: Session = Depends(get_db),

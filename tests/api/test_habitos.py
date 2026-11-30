@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
 import pytest
 
 from tests.conftest import CLAVE_VALIDA, assert_error
@@ -319,5 +322,55 @@ def test_paginacion_invalida(client, params):
     assert_error(client.get("/habitos/", params=params), 400, "BUSINESS_RULE_ERROR")
 
 
+def test_paginacion_rechaza_pagina_sobre_el_maximo(client):
+    assert_error(
+        client.get("/habitos/", params={"pagina": 10_001}),
+        400,
+        "BUSINESS_RULE_ERROR",
+    )
+
+
 def test_paginacion_no_numerica(client):
     assert_error(client.get("/habitos/", params={"pagina": "x"}), 422, "VALIDATION_ERROR")
+
+
+def test_progreso_semanal_cuenta_solo_completados_de_la_semana_actual(
+    client,
+    habito,
+):
+    hoy = datetime.now(ZoneInfo("America/Santiago")).date()
+    inicio_semana = hoy - timedelta(days=hoy.weekday())
+    registro_semana_anterior = inicio_semana - timedelta(days=1)
+    anterior = client.post(
+        "/registros/",
+        json={
+            "habito_id": habito["id"],
+            "fecha_registro": registro_semana_anterior.isoformat(),
+        },
+    )
+    assert anterior.status_code == 201
+
+    actual = client.post(
+        "/registros/",
+        json={"habito_id": habito["id"], "fecha_registro": hoy.isoformat()},
+    )
+    assert actual.status_code == 201
+
+    url = f"/habitos/{habito['id']}/progreso-semanal"
+    progreso = client.get(url)
+    assert progreso.status_code == 200
+    assert progreso.json() == {
+        "habito_id": habito["id"],
+        "semana_inicio": inicio_semana.isoformat(),
+        "semana_fin": (inicio_semana + timedelta(days=6)).isoformat(),
+        "completados": 1,
+        "meta_semanal": habito["frecuencia_semanal"],
+        "porcentaje": 33.33,
+    }
+
+    actualizado = client.put(
+        f"/registros/{actual.json()['id']}",
+        json={"completado": False},
+    )
+    assert actualizado.status_code == 200
+    assert client.get(url).json()["completados"] == 0

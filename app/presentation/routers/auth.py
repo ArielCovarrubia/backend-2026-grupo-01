@@ -22,20 +22,10 @@ router = APIRouter(prefix="/auth", tags=["Autenticación"])
 
 @router.post("/login", response_model=TokenResponse)
 def login(datos: LoginRequest, response: Response, db: Session = Depends(get_db)):
-    usuario = usuario_repository.obtener_por_email(str(datos.email), db=db)
-    if usuario is not None and usuario.esta_bloqueado():
+    usuario = auth_service.authenticate_user(str(datos.email), datos.password, db)
+    if usuario is None:
         raise HTTPException(status_code=401, detail="Email o contraseña incorrectos.")
-    if (
-        usuario is None
-        or not usuario.password_hash
-        or not auth_service.verify_password(datos.password, usuario.password_hash)
-    ):
-        if usuario is not None:
-            usuario.registrar_fallo()
-            usuario_repository.actualizar(usuario.id, usuario, db=db)
-        raise HTTPException(status_code=401, detail="Email o contraseña incorrectos.")
-    usuario.reiniciar_intentos()
-    usuario_repository.actualizar(usuario.id, usuario, db=db)
+
     refresh = auth_service.create_refresh_token(usuario.id, db, token_version=usuario.token_version)
     set_refresh_cookie(response, refresh)
     return {

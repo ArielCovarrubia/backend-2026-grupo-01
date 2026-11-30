@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -104,3 +104,12 @@ class HabitoPaginadoResponse(BaseModel):
     pagina: int
     limite: int
     total_paginas: int
+
+
+class ProgresoSemanalResponse(BaseModel):
+    habito_id: int
+    semana_inicio: date
+    semana_fin: date
+    completados: int
+    meta_semanal: int
+    porcentaje: float

@@ -1,10 +1,87 @@
 from datetime import UTC, datetime
 
+from sqlalchemy import and_, case, or_, update
 from sqlalchemy.orm import Session
 
+from app.domain.usuario import DURACION_BLOQUEO, MAX_INTENTOS_FALLIDOS
 from app.infrastructure.models.password_reset_token_model import PasswordResetTokenModel
 from app.infrastructure.models.refresh_token_model import RefreshTokenModel
 from app.infrastructure.models.usuario_model import UsuarioModel
+
+
+def registrar_fallo_login(
+    *,
+    usuario_id: int,
+    password_hash_verificado: str | None,
+    db: Session,
+) -> bool:
+    ahora = datetime.now(UTC).replace(tzinfo=None)
+
+    bloqueo_vencido = and_(
+        UsuarioModel.bloqueado_hasta.is_not(None),
+        UsuarioModel.bloqueado_hasta <= ahora,
+    )
+    bloqueo_disponible = or_(
+        UsuarioModel.bloqueado_hasta.is_(None),
+        UsuarioModel.bloqueado_hasta <= ahora,
+    )
+
+    intentos_nuevos = case(
+        (bloqueo_vencido, 1),
+        else_=UsuarioModel.intentos_fallidos + 1,
+    )
+    bloqueo_nuevo = case(
+        (intentos_nuevos >= MAX_INTENTOS_FALLIDOS, ahora + DURACION_BLOQUEO),
+        (bloqueo_vencido, None),
+        else_=UsuarioModel.bloqueado_hasta,
+    )
+
+    consulta = (
+        update(UsuarioModel)
+        .where(
+            UsuarioModel.id == usuario_id,
+            UsuarioModel.password_hash == password_hash_verificado,
+            bloqueo_disponible,
+        )
+        .values(
+            intentos_fallidos=intentos_nuevos,
+            bloqueado_hasta=bloqueo_nuevo,
+        )
+        .execution_options(synchronize_session=False)
+    )
+
+    try:
+        resultado = db.execute(consulta)
+        db.commit()
+        return resultado.rowcount == 1
+    except Exception:
+        db.rollback()
+        raise
+
+
+def reiniciar_intentos_login(
+    *,
+    usuario_id: int,
+    password_hash_verificado: str,
+    db: Session,
+) -> bool:
+    consulta = (
+        update(UsuarioModel)
+        .where(
+            UsuarioModel.id == usuario_id,
+            UsuarioModel.password_hash == password_hash_verificado,
+        )
+        .values(intentos_fallidos=0, bloqueado_hasta=None)
+        .execution_options(synchronize_session=False)
+    )
+
+    try:
+        resultado = db.execute(consulta)
+        db.commit()
+        return resultado.rowcount == 1
+    except Exception:
+        db.rollback()
+        raise
 
 
 def guardar_refresh_token(

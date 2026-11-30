@@ -5,12 +5,20 @@ from sqlalchemy.orm import Session
 
 from app.domain.exceptions import ConflictoError, RecursoNoEncontradoError, ReglaNegocioError
 from app.domain.habito import EstadoHabito
-from app.domain.registro_habito import RegistroHabito
+from app.domain.registro_habito import MIN_FECHA_REGISTRO, RegistroHabito
 from app.infrastructure.repositories import (
     habito_repository,
     registro_repository,
     usuario_repository,
 )
+
+
+def _rechazar_habito_archivado(registro: RegistroHabito, db: Session | None) -> None:
+    habito = habito_repository.obtener(registro.habito_id, db=db)
+    if habito is None:
+        raise RecursoNoEncontradoError("Hábito asociado no encontrado.")
+    if habito.estado == EstadoHabito.ARCHIVADO:
+        raise ReglaNegocioError("No se pueden modificar registros de un hábito archivado.")
 
 
 def crear_registro_habito(
@@ -33,6 +41,8 @@ def crear_registro_habito(
     usuario = usuario_repository.obtener(habito.usuario_id, db=db)
     zona = ZoneInfo(usuario.zona_horaria if usuario and usuario.zona_horaria else "UTC")
     hoy_usuario = datetime.now(zona).date()
+    if fecha_registro < MIN_FECHA_REGISTRO:
+        raise ReglaNegocioError("La fecha de registro no puede ser anterior a 2000-01-01.")
     if fecha_registro > hoy_usuario:
         raise ReglaNegocioError("La fecha de registro no puede ser futura.")
 
@@ -80,6 +90,8 @@ def actualizar_registro_habito(
     if registro is None:
         raise RecursoNoEncontradoError("Registro no encontrado.")
 
+    _rechazar_habito_archivado(registro, db)
+
     if "completado" in campos_modificados and completado is not None:
         registro.completado = completado
 
@@ -97,4 +109,5 @@ def eliminar_registro_habito(registro_id: int, db: Session | None = None) -> Non
     if registro is None:
         raise RecursoNoEncontradoError("Registro no encontrado.")
 
+    _rechazar_habito_archivado(registro, db)
     registro_repository.eliminar(registro_id, db=db)

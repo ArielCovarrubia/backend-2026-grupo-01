@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.exceptions import TokenInvalido
 from app.domain.usuario import Usuario
-from app.infrastructure.repositories import auth_repository
+from app.infrastructure.repositories import auth_repository, usuario_repository
 from app.infrastructure.security.passwords import hash_password, verify_password
 from app.infrastructure.security.tokens import decode_token, encode_token, hash_token
 
@@ -18,6 +18,7 @@ __all__ = [
     "ACCESS_TOKEN_MINUTES",
     "REFRESH_TOKEN_DAYS",
     "RESET_TOKEN_MINUTES",
+    "authenticate_user",
     "create_access_token",
     "create_refresh_token",
     "create_reset_token",
@@ -30,6 +31,29 @@ __all__ = [
     "rotate_refresh_token",
     "verify_password",
 ]
+
+
+def authenticate_user(email: str, password: str, db: Session) -> Usuario | None:
+    usuario = usuario_repository.obtener_por_email(email, db=db)
+    if usuario is None or usuario.esta_bloqueado():
+        return None
+
+    if not usuario.password_hash or not verify_password(password, usuario.password_hash):
+        auth_repository.registrar_fallo_login(
+            usuario_id=usuario.id,
+            password_hash_verificado=usuario.password_hash,
+            db=db,
+        )
+        return None
+
+    if not auth_repository.reiniciar_intentos_login(
+        usuario_id=usuario.id,
+        password_hash_verificado=usuario.password_hash,
+        db=db,
+    ):
+        return None
+
+    return usuario
 
 
 def _now() -> datetime:
