@@ -8,9 +8,6 @@ from app.infrastructure.models.password_reset_token_model import PasswordResetTo
 from app.infrastructure.models.refresh_token_model import RefreshTokenModel
 from app.infrastructure.models.usuario_model import UsuarioModel
 
-_usuarios: dict[int, Usuario] = {}
-_contador_id = 0
-
 
 def _get_session(db: Session | None) -> tuple[Session, bool]:
     if db is not None:

@@ -8,9 +8,6 @@ from app.infrastructure.mappers.registro_mapper import registro_a_dominio, regis
 from app.infrastructure.models.habito_model import HabitoModel
 from app.infrastructure.models.registro_model import RegistroHabitoModel
 
-_registros: dict[int, RegistroHabito] = {}
-_contador_id = 0
-
 
 def _get_session(db: Session | None) -> tuple[Session, bool]:
     if db is not None:

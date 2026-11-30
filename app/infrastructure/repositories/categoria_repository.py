@@ -5,9 +5,6 @@ from app.infrastructure.database import SessionLocal
 from app.infrastructure.mappers.categoria_mapper import categoria_a_dominio, categoria_a_modelo
 from app.infrastructure.models.categoria_model import CategoriaModel
 
-_categorias: dict[int, Categoria] = {}
-_contador_id = 0
-
 
 def _get_session(db: Session | None) -> tuple[Session, bool]:
     if db is not None:
