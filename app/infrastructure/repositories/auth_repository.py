@@ -168,6 +168,15 @@ def revocar_refresh_token(*, jti: str, token_hash: str, db: Session) -> bool:
     return True
 
 
+def incrementar_token_version(usuario_id: int, db: Session, commit: bool = True) -> None:
+    """Invalida todos los access token emitidos con la versión anterior."""
+    db.query(UsuarioModel).filter(UsuarioModel.id == usuario_id).update(
+        {"token_version": UsuarioModel.token_version + 1}
+    )
+    if commit:
+        db.commit()
+
+
 def revocar_todas_las_sesiones(usuario_id: int, db: Session, commit: bool = True) -> None:
     db.query(RefreshTokenModel).filter(
         RefreshTokenModel.usuario_id == usuario_id,

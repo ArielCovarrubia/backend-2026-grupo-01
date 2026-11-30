@@ -137,6 +137,8 @@ def revoke_refresh_token(token: str, db: Session) -> bool:
 
 
 def revoke_all_sessions(usuario_id: int, db: Session, commit: bool = True) -> None:
+    """Cierra todas las sesiones: revoca los refresh y deja inválidos los access vigentes."""
+    auth_repository.incrementar_token_version(usuario_id, db, commit=False)
     auth_repository.revocar_todas_las_sesiones(usuario_id, db, commit=commit)
 
 
