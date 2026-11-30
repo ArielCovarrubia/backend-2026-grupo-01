@@ -50,13 +50,13 @@ Este proyecto está centralizado en solucionar la dificultad de medir el progres
 
 | Punto | Descripción |
 | --- | --- |
-| P1. Situación | Las personas que quieren mejorar su bienestar diario registran su avance en notas sueltas, lo que impide medir el cumplimiento y ver el historial. |
-| P2. Actores | **Usuario**: gestiona sus propios hábitos y registros. **Administrador**: administra categorías y puede consultar y operar sobre cualquier usuario. |
-| P3. Consecuencias | Sin un registro ordenado no se sabe qué hábitos se cumplen, se pierden datos y no hay continuidad entre días o dispositivos. |
-| P4. Información | Usuarios (credenciales, rol, zona horaria), categorías, hábitos con frecuencia semanal y estado, y registros diarios con valor medido y nota. |
-| P5. Acciones | Registrarse e iniciar sesión, recuperar la contraseña, crear y archivar hábitos, registrar el cumplimiento diario y consultar el historial con filtros, orden y paginación. |
-| P6. Exclusiones | Interfaz gráfica, notificaciones o recordatorios, estadísticas avanzadas, MFA y aprobación administrativa de registros. |
-| P7. Criterios de aceptación | Cada usuario solo ve y modifica sus datos; un hábito tiene un registro por día y nunca en fecha futura; las operaciones protegidas exigen un JWT válido; la recuperación es de un solo uso e invalida las sesiones previas. |
+| P1. Situación actual | Registros dispersos: quienes intentan mejorar hábitos de bienestar (dormir mejor, hidratarse, hacer ejercicio) anotan su avance en notas sueltas y en apps distintas. No existe un registro único, día a día, de lo que realmente cumplieron. |
+| P2. Actores | **Usuario regular**: anota cada día si cumplió su hábito, con un valor medido y una nota. **Usuario analítico**: revisa su historial filtrando por categoría y estado para evaluar su constancia. **Administrador** (Entrega III): gestiona las categorías y puede operar sobre cualquier usuario. |
+| P3. Consecuencias | Abandonan sus metas al no ver un avance concreto y no pueden saber cuántos días de la semana cumplieron cada hábito. |
+| P4. Información | Cuatro recursos: **usuarios** (nombre, correo y zona horaria), **categorías** (salud, estudio, deporte…), **hábitos** (frecuencia semanal y estado) y **registros** (cumplimiento diario, valor y nota). En la Entrega III se suman las credenciales, el rol y las sesiones (refresh y recuperación, guardados como hash). |
+| P5. Requisitos | El sistema debe permitir: (1) registrar usuarios con un correo único; (2) crear, editar, desactivar y eliminar categorías; (3) crear hábitos de un usuario en una categoría, con frecuencia de 1 a 7 días; (4) registrar el cumplimiento diario con valor medido y nota; (5) consultar hábitos filtrando por usuario, categoría y estado; (6) ordenar y paginar la lista de hábitos; (7) archivar un hábito sin perder su historial; (8) actualizar y eliminar registros de cumplimiento. En la Entrega III: iniciar sesión, renovar y cerrar la sesión, recuperar la contraseña por correo, reactivar lo archivado o inactivo y consultar el progreso semanal. |
+| P6. Exclusiones | Interfaz gráfica (frontend), recordatorios o notificaciones, estadísticas de rachas, MFA y aprobación administrativa de registros. La autenticación con cuentas y contraseña, excluida en las entregas anteriores, se implementó en la Entrega III. |
+| P7. Criterios de aceptación | (1) Un correo ya registrado, con o sin mayúsculas, responde 409. (2) Un registro con fecha futura responde 400 y no se guarda. (3) Datos inválidos (por ejemplo, frecuencia 9) responden 422 con el error uniforme. (4) `GET /habitos/` filtra, ordena y pagina con `total` y `total_paginas` correctos. (5) Los datos siguen disponibles después de reiniciar el servidor. En la Entrega III: (6) sin token o con un token inválido responde 401 y sin permiso, 403; (7) el enlace de recuperación es de un solo uso e invalida las sesiones previas. |
 
 El rol `admin` solo se crea con el seeder: el registro público siempre crea un `usuario` y rechaza campos extra como `role`. Cada operación sobre hábitos, registros y usuarios verifica que quien la ejecuta sea el dueño o un administrador.
 
@@ -414,12 +414,12 @@ docker compose down -v
 
 ## Publicar la imagen en GitHub Container Registry (GHCR)
 
-El workflow `.github/workflows/publish-ghcr.yml` construye la imagen usando el `Dockerfile` y la publica en GHCR cuando se suben cambios a `main` o una etiqueta `v*`. No hace falta crear un Personal Access Token: GitHub Actions usa `GITHUB_TOKEN` con permiso de escritura para paquetes.
+El workflow `.github/workflows/publish-ghcr.yml` construye la imagen usando el `Dockerfile` y la publica en GHCR **solo después de que el CI termina con éxito** sobre un push a `main`, o al crear una etiqueta `v*` cuyo commit ya tiene un CI exitoso. La imagen se etiqueta con el SHA del commit que el CI validó. No hace falta crear un Personal Access Token: GitHub Actions usa `GITHUB_TOKEN` con permiso de escritura para paquetes.
 
 ### Pasos para publicarla
 1. Guarda y sube el workflow junto con cualquier otro cambio a una rama de tu repositorio.
 2. Abre un pull request hacia `main` y fusiónalo. La publicación no ocurre al subir cambios a una rama distinta de `main`.
-3. En GitHub, abre la pestaña **Actions**, selecciona **Publish container image to GHCR** y revisa que la ejecución haya terminado correctamente.
+3. En GitHub, abre la pestaña **Actions**: primero debe terminar en verde el workflow **CI** y después se ejecuta **Publish container image to GHCR**. Si el CI falla, la imagen no se publica.
 4. Abre **Packages** en el perfil u organización que contiene el repositorio y selecciona `backend-2026-grupo-01`.
 5. Para que cualquiera pueda descargar la imagen, entra a la configuración del paquete (**Package settings**), busca **Change visibility** y selecciona **Public**. La visibilidad del repositorio no hace público automáticamente el paquete.
 
@@ -583,9 +583,9 @@ Sin token o con un token inválido se responde **401**; con un token válido sin
 
 | Nivel | Carpeta | Casos | Qué cubre | Condiciones |
 | --- | --- | --- | --- | --- |
-| Unitarias | `tests/unit/` | 22 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
-| Integración | `tests/integration/` | 35 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
-| API | `tests/api/` | 206 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
+| Unitarias | `tests/unit/` | 29 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
+| Integración | `tests/integration/` | 37 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
+| API | `tests/api/` | 213 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
 | E2E | `tests/e2e/` | 3 | Acceso y negocio; recuperación leyendo Mailpit; permisos 401, 403 y éxito | `httpx` contra la API levantada y Mailpit |
 
 Los datos de prueba son sintéticos y nunca se usan datos reales de usuarios. Los tokens vencidos se generan con tiempos controlados, sin esperas.
@@ -640,29 +640,46 @@ deactivate
 ```
 
 ## Integración continua (CI/CD)
-El workflow `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`. Los pasos son secuenciales y un fallo detiene los siguientes:
+El workflow `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`. Tiene dos jobs secuenciales; un paso fallido detiene el job y los siguientes no se ejecutan:
 
+**Job `verify`**
 1. Instala las dependencias fijadas con `uv sync --frozen` y genera un secreto JWT de prueba propio del job.
-2. Ejecuta Ruff (linter) y verifica el formato.
-3. Ejecuta las pruebas con cobertura contra PostgreSQL 16 como servicio.
+2. Ejecuta Ruff (linter) y verifica el formato sin modificar archivos.
+3. Ejecuta las pruebas unitarias, de integración y de API con cobertura (mínimo 85 %) contra PostgreSQL 16 como servicio.
 4. Construye la imagen etiquetada con el SHA del commit.
-5. Publica el reporte de cobertura como artifact.
+5. Publica el reporte de cobertura como artifact `coverage-report`.
+
+**Job `e2e`** (solo si `verify` terminó con éxito)
+1. Levanta la API, PostgreSQL y Mailpit con Docker Compose, con secretos aleatorios y enmascarados.
+2. La API aplica las migraciones al iniciar y luego se ejecuta el seeder.
+3. Ejecuta los 3 escenarios E2E por HTTP con `E2E_REQUIRED=true`: si la API o Mailpit no responden, fallan en vez de omitirse.
+
+**Publicación y despliegue**
+1. `publish-ghcr.yml` publica la imagen `sha-<commit>` en GHCR solo si el CI terminó con éxito.
+2. En Kubero UCT se despliega esa imagen validada de GHCR, identificada por su etiqueta `sha-<commit>` o `v1.0`. Si cualquier control falla, la imagen no se publica y no hay revisión nueva que desplegar.
 
 El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 
 ## Despliegue en Kubero UCT
 
-> Despliegue activo; queda adjuntar las capturas de evidencia.
+> Despliegue activo. La revisión en ejecución corresponde a una imagen publicada en GHCR después de un CI exitoso.
 
 | Dato | Valor |
 | --- | --- |
 | URL base | `https://habitos-api.inf.uct.cl` |
 | Aplicación | habitos-api |
-| Revisión en ejecución | `sha-c679c21c554a798d0127745a363154246892e0e7` |
+| Revisión en ejecución | `sha-53e8ea06fdabe40a71ad4b81a8fae741651a23a0` |
 | Salud | [GET /health](https://habitos-api.inf.uct.cl/health) |
 | Swagger/OpenAPI | [Abrir /docs](https://habitos-api.inf.uct.cl/docs) |
 
 La ruta raíz `/` no tiene una página configurada y puede responder 404; esto es esperado. Para comprobar y usar la API, abre `/health` o `/docs`.
+
+Comprobación de disponibilidad:
+```bash
+curl https://habitos-api.inf.uct.cl/health     # {"status":"ok","database":"ok"}
+```
+
+Los logs se revisan en el panel de Kubero UCT, en la aplicación `habitos-api`. La API no escribe contraseñas, tokens ni secretos en los logs.
 
 La configuración se define como secretos en Kubero, nunca en el repositorio: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM`, `PASSWORD_RESET_URL`, `CORS_ALLOWED_ORIGINS` y `COOKIE_SECURE=true` (HTTPS).
 
@@ -748,20 +765,22 @@ En total: 23 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de
 
 | Criterio | Estado | Evidencia |
 | --- | --- | --- |
-| 1. Aplicación de retroalimentación | Pendiente de observaciones reales | `docs/retroalimentacion.md` |
+| 1. Aplicación de retroalimentación | Listo: 4 observaciones registradas y corregidas | `docs/retroalimentacion.md` |
 | 2. Continuidad, capas y documentación | Listo | Este README, `/docs` y diagramas |
-| 3. Contenedores y configuración | Listo | `Dockerfile`, `docker-compose.yml` y `.env.example` |
+| 3. Contenedores y configuración | Listo | `Dockerfile`, `docker-compose.yml`, `.env.example` y `docs/evidencias/docker_compose_verification.txt` |
 | 4. Registro, login y permisos | Listo | `tests/api/test_auth_authorization.py`, `tests/e2e/test_permissions.py` |
 | 5. JWT, refresh y logout | Listo | `tests/unit/test_auth_security.py`, `tests/integration/test_user_auth_persistence.py` |
 | 6. Recuperación con JWT | Listo | `tests/api/test_auth_flows.py`, `tests/e2e/test_password_recovery.py` |
-| 7. Pruebas unitarias | Listo (22 casos) | `tests/unit/` |
-| 8. Pruebas de integración | Listo (35 casos) | `tests/integration/` |
-| 9. Pruebas E2E | Listo (3 escenarios) contra la API levantada | `tests/e2e/` |
-| 10. Calidad y CI/CD | Parcial: los E2E no corren en CI y falta conectar la promoción a Kubero | `.github/workflows/` |
-| 11. Operación en Kubero UCT | Pendiente | [Despliegue en Kubero UCT](#despliegue-en-kubero-uct) |
+| 7. Pruebas unitarias | Listo (29 casos) | `tests/unit/` |
+| 8. Pruebas de integración | Listo (37 casos) | `tests/integration/` |
+| 9. Pruebas E2E | Listo (3 escenarios, también en CI) | `tests/e2e/`, `docs/evidencias/e2e_results.txt` |
+| 10. Calidad y CI/CD | Listo: Ruff, formato, tres niveles de prueba, cobertura y publicación solo tras CI exitoso. Faltan las capturas del pipeline verde y del fallo bloqueado | `.github/workflows/`, `docs/evidencias/` |
+| 11. Operación en Kubero UCT | Listo: API disponible en `https://habitos-api.inf.uct.cl` | [Despliegue en Kubero UCT](#despliegue-en-kubero-uct) |
 
 ## Apoyo externo
 Durante el desarrollo se usó apoyo de herramientas de IA conforme a las indicaciones del curso, tales como:
 - Codex / ChatGPT
 - Copilot
 - Claude
+
+Cada integrante revisó, probó y puede explicar el código incorporado.
