@@ -154,4 +154,4 @@ jobs:
         if: always()
         run: docker compose down -v
 
-      # Beatriz conecta aquí la promoción a Kubero, solo después del éxito de todos los jobs anteriores.
+      # Ariel conecta aquí la promoción a Kubero, solo después del éxito de todos los jobs anteriores.

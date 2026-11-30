@@ -19,7 +19,12 @@ def test_case_insensitive_duplicate_email_is_rejected(session):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(reason="Global logout and token_version are pending in the auth implementation.")
+@pytest.mark.xfail(
+    reason=(
+        "revoke_all_sessions revokes the refresh tokens but does not increment token_version; "
+        "token_version is only incremented when a password is reset."
+    )
+)
 def test_global_logout_increments_token_version_and_revokes_refresh_tokens(session, user):
     from app.application.services.auth_service import (
         create_refresh_token,
