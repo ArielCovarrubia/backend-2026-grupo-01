@@ -658,7 +658,7 @@ El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 | --- | --- |
 | URL base | `https://habitos-api.inf.uct.cl` |
 | Aplicación | habitos-api |
-| Revisión en ejecución | `sha-c679c21c554a798d0127745a363154246892e0e7` |
+| Revisión en ejecución | `sha-53e8ea06fdabe40a71ad4b81a8fae741651a23a0` |
 | Salud | [GET /health](https://habitos-api.inf.uct.cl/health) |
 | Swagger/OpenAPI | [Abrir /docs](https://habitos-api.inf.uct.cl/docs) |
 
