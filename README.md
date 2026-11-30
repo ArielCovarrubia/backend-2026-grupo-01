@@ -681,7 +681,7 @@ El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 | URL base | `https://habitos-api.inf.uct.cl` |
 | Aplicación | habitos-api |
 | Imagen promovida en Kubero | `ghcr.io/arielcovarrubia/backend-2026-grupo-01:v1.0` |
-| SHA publicado por el tag `v1.0` | `a512a9599cadb48f1cdcd7990a435a929914b771` |
+| SHA publicado por el tag `v1.0` | `44dd0235aabb86800ca5ad8d31a5819523340e35` |
 | Salud | [GET /health](https://habitos-api.inf.uct.cl/health) — HTTP 200 (`{"status":"ok","database":"ok"}`) |
 | Swagger/OpenAPI | [Abrir /docs](https://habitos-api.inf.uct.cl/docs) |
 | Evidencia de salud | [`docs/evidencias/kubero_health.txt`](docs/evidencias/kubero_health.txt) |

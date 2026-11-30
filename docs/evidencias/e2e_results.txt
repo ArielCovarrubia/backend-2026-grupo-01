@@ -1,16 +1,15 @@
-Commit SHA: a512a9599cadb48f1cdcd7990a435a929914b771
+Commit SHA: 44dd0235aabb86800ca5ad8d31a5819523340e35
 Command: uv run pytest tests/e2e -m e2e -v -rs
 Environment: isolated disposable Docker Compose project with PostgreSQL and Mailpit.
 Credentials: generated for this run, omitted from this evidence.
-Checked at: 2026-11-30T02:20:05-03:00
+Checked at: 2026-11-30T03:57:27-03:00
 Exit code: 0
 
-Temporary Compose stack started with PostgreSQL, Mailpit, and API.
-Temporary admin and demo-user seed completed; generated credentials omitted.
-============================= test session starts =============================
-platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- <workspace>\.venv\Scripts\python.exe
+warning: `VIRTUAL_ENV=/home/bea/universidad/backend/proyecto/backend-2026-grupo-01/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- /tmp/evidencias-v1.1nou/.venv/bin/python
 cachedir: .pytest_cache
-rootdir: <workspace>
+rootdir: /tmp/evidencias-v1.1nou
 configfile: pyproject.toml
 plugins: anyio-4.15.1, cov-7.1.0
 collecting ... collected 3 items
@@ -19,12 +18,12 @@ tests/e2e/test_access_and_habit_flow.py::test_user_can_register_track_habits_ref
 tests/e2e/test_password_recovery.py::test_password_recovery_is_single_use_and_invalidates_previous_tokens PASSED [ 66%]
 tests/e2e/test_permissions.py::test_unauthenticated_user_owner_and_admin_permissions PASSED [100%]
 
-============================== warnings summary ===============================
-.venv\Lib\site-packages\fastapi\testclient.py:1
-  <workspace>\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /tmp/evidencias-v1.1nou/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 3 passed, 1 warning in 6.43s =========================
+========================= 3 passed, 1 warning in 3.41s =========================
 
 Temporary Compose cleanup: completed

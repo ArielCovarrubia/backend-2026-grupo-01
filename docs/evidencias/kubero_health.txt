@@ -1,7 +1,7 @@
-Checked at: 2026-11-30T02:12:39-03:00
+Checked at: 2026-11-30T03:57:33-03:00
 Request: GET https://habitos-api.inf.uct.cl/health
 HTTP status: 200
 Response: {"status":"ok","database":"ok"}
-Published release source: v1.0 -> a512a9599cadb48f1cdcd7990a435a929914b771
+Published release source: v1.0 -> 44dd0235aabb86800ca5ad8d31a5819523340e35
 Kubero panel image: ghcr.io/arielcovarrubia/backend-2026-grupo-01:v1.0
 Note: the panel shows the image tag, not an immutable pod SHA.

@@ -1,4 +1,4 @@
-Commit SHA: a512a9599cadb48f1cdcd7990a435a929914b771
+Commit SHA: 44dd0235aabb86800ca5ad8d31a5819523340e35
 Command: uv run pytest --collect-only -q per test folder
 
 tests/unit/:
@@ -11,10 +11,10 @@ tests/integration/:
 
 tests/api/:
 
-227 tests collected
+229 tests collected
 
 tests/e2e/:
 
 3 tests collected
 
-Total: 296 tests collected
+Total: 298 tests collected
