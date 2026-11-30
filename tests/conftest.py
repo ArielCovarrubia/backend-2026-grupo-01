@@ -1,7 +1,8 @@
 import os
 
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-at-least-32-characters")
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
@@ -146,23 +147,28 @@ def habito(client, user, categoria):
 
 
 @pytest.fixture
-def registro(client, habito):
+def hoy() -> date:
+    return datetime.now(ZoneInfo("America/Santiago")).date()
+
+
+@pytest.fixture
+def registro(client, habito, hoy):
     response = client.post(
         "/registros/",
-        json={"habito_id": habito["id"], "fecha_registro": date.today().isoformat()},
+        json={"habito_id": habito["id"], "fecha_registro": hoy.isoformat()},
     )
     assert response.status_code == 201, response.text
     return response.json()
 
 
 @pytest.fixture
-def ayer() -> str:
-    return (date.today() - timedelta(days=1)).isoformat()
+def ayer(hoy) -> str:
+    return (hoy - timedelta(days=1)).isoformat()
 
 
 @pytest.fixture
-def manana() -> str:
-    return (date.today() + timedelta(days=1)).isoformat()
+def manana(hoy) -> str:
+    return (hoy + timedelta(days=1)).isoformat()
 
 
 def assert_error(response, status: int, code: str) -> dict:

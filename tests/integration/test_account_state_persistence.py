@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import UTC, datetime
 from threading import Barrier
 
 import pytest
@@ -123,4 +123,5 @@ def test_concurrent_failed_logins_increment_atomically_and_lock_account(session,
     stored = session.query(UsuarioModel).filter_by(id=user.id).one()
     assert sum(updates) == 5
     assert stored.intentos_fallidos == 5
-    assert stored.esta_bloqueado()
+    assert stored.bloqueado_hasta is not None
+    assert stored.bloqueado_hasta > datetime.now(UTC).replace(tzinfo=None)

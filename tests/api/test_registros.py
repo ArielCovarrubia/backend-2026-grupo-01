@@ -1,5 +1,3 @@
-from datetime import date
-
 import pytest
 
 from tests.conftest import assert_error
@@ -21,8 +19,8 @@ def test_crear_registro(client, habito, ayer):
     assert "creado_en" in cuerpo
 
 
-def test_crear_registro_hoy_es_valido(client, habito):
-    r = client.post("/registros/", json=_body(habito["id"], date.today().isoformat()))
+def test_crear_registro_hoy_es_valido(client, habito, hoy):
+    r = client.post("/registros/", json=_body(habito["id"], hoy.isoformat()))
     assert r.status_code == 201
 
 
