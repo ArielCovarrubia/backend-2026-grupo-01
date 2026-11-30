@@ -27,7 +27,7 @@ Prueba la API real por HTTP, con los mismos contenedores que usa el proyecto:
 5. Ejecuta `pytest tests/e2e -m e2e` con `E2E_REQUIRED=true`. Con esa variable, si la API o Mailpit no responden, la prueba falla en lugar de omitirse, así que los tres escenarios no pueden pasar en silencio sin ejecutarse.
 6. Si algo falla, muestra los logs de los contenedores. Sube `e2e-results.xml` como artifact y apaga los contenedores siempre, incluso tras un fallo.
 
-La promoción a Kubero queda señalada al final de `ci.yml` para conectarla cuando Beatriz entregue esa configuración.
+La promoción a Kubero queda señalada al final de `ci.yml` para que Ariel la conecte con la configuración de Kubero.
 
 ## Publicación de la imagen
 
