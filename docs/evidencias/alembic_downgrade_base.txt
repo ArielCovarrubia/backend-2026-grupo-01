@@ -1,9 +1,11 @@
-Commit SHA: abea5eb3449e60620d163a7d3681801b5a1abd59
-Command: /home/pato/.local/bin/uv run alembic downgrade base
+Commit SHA: dc30fa6588074480f9bf006ca4fcb9853c50356c
+Command: env DATABASE_URL=sqlite:////tmp/ev.db uv run alembic downgrade base
 Exit code: 0
 
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 98f8416d9531 -> 9b3e6d1a4c58, add data integrity constraints
+INFO  [alembic.runtime.migration] Running downgrade 9b3e6d1a4c58 -> 7c1f4a2b9d3e, cascade token deletion with user
 INFO  [alembic.runtime.migration] Running downgrade 7c1f4a2b9d3e -> 2a8b7c9d0e1f, add account lockout, token version and refresh token family
 INFO  [alembic.runtime.migration] Running downgrade 2a8b7c9d0e1f -> 011c3555b77c, add roles, refresh sessions and password reset tokens
 INFO  [alembic.runtime.migration] Running downgrade 011c3555b77c -> 858f8ea721e0, add password_hash to usuarios

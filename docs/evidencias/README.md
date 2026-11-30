@@ -1,30 +1,30 @@
-Commit SHA de referencia: `abea5eb3449e60620d163a7d3681801b5a1abd59`
+Commit SHA de referencia: `dc30fa6588074480f9bf006ca4fcb9853c50356c`
 
 # Matriz de evidencias
 
-Las salidas de verificación de esta carpeta se generaron contra el commit indicado en la primera línea de cada archivo. Los commits listados son referencias verificables en el repositorio y las ramas de trabajo ya están integradas en `main`. Las salidas de esta carpeta son anteriores a las últimas correcciones y al job `e2e` del CI, por lo que deben regenerarse con la ejecución del CI sobre el commit final.
+Las salidas de verificación de esta carpeta se generaron contra el commit indicado en la primera línea de cada archivo, con Python 3.15.2 y uv; el CI usa Python 3.14. Los E2E se ejecutaron con Docker Compose y `E2E_REQUIRED=true`. Los commits listados son referencias verificables en el repositorio.
 
 | Requisito | Evidencia (archivo o enlace) | Commit | Estado |
 | --- | --- | --- | --- |
 | Retroalimentación | [docs/retroalimentacion.md](../retroalimentacion.md) | Commits y PR citados en cada fila | Completada con las 4 observaciones recibidas (R-01 a R-04), cada una con su cambio, commit o PR y prueba |
 | Capas y documentación | `app/`, [README.md](../../README.md), [docs/ci.md](../ci.md) | `99d5bbe`, `af964ab` | Parcial; revisar contra la rúbrica completa |
 | Contenedores | [Dockerfile](../../Dockerfile), [docker-compose.yml](../../docker-compose.yml), [verificación](docker_compose_verification.txt) | `9b2d38c` | Cumplido: build desde copia limpia, migraciones, seeder y datos persistentes al recrear la API |
-| Registro, login y permisos | `tests/api/test_auth_flows.py`, `tests/api/test_auth_authorization.py`, `tests/e2e/test_permissions.py` | `c609a9d`, `e7b86c9` | Parcial; pruebas API pasan, E2E no disponible en esta captura |
+| Registro, login y permisos | `tests/api/test_auth_flows.py`, `tests/api/test_auth_authorization.py`, `tests/e2e/test_permissions.py` | `c609a9d`, `e7b86c9` | Cumplido: pruebas API y E2E de permisos pasan |
 | JWT, refresh y logout | `tests/unit/test_auth_security.py`, `tests/integration/test_user_auth_persistence.py`, `tests/api/test_auth_flows.py` | `7dfb92a`, `c154920`, `11d53ed` | Parcial; la suite contiene un xfail de logout global |
-| Recuperación de contraseña | `tests/api/test_auth_flows.py`, `tests/integration/test_data_integrity.py`, `tests/e2e/test_password_recovery.py` | `c609a9d`, `11d53ed`, `e7b86c9` | Parcial; E2E requiere API y Mailpit levantados |
-| Pruebas unitarias | [tests_by_folder.txt](tests_by_folder.txt), `tests/unit/` | `c154920` | Cumplido localmente: 20 casos recolectados |
-| Pruebas de integración | [tests_by_folder.txt](tests_by_folder.txt), [Alembic upgrade](alembic_upgrade_head.txt), [Alembic downgrade](alembic_downgrade_base.txt), [suite](pytest_coverage.txt) | `3450f29`, `11d53ed` | Parcial; integración pasa, queda un xfail documentado |
-| Pruebas E2E | [e2e_availability.txt](e2e_availability.txt), `tests/e2e/` | `e7b86c9` | Parcial; en esta captura los 3 escenarios se omitieron porque la API no estaba levantada. El job `e2e` del CI los ejecuta con `E2E_REQUIRED=true`; falta adjuntar su resultado |
-| Calidad y CI/CD | [Ruff check](ruff_check.txt), [Ruff format](ruff_format_check.txt), [pytest con cobertura](pytest_coverage.txt), [.github/workflows/ci.yml](../../.github/workflows/ci.yml) | `3c1f369`, `2fdb7fa`, `af964ab` | Parcial; cobertura local 87,62 %, pipeline de GitHub pendiente de captura |
+| Recuperación de contraseña | `tests/api/test_auth_flows.py`, `tests/integration/test_data_integrity.py`, `tests/e2e/test_password_recovery.py` | `c609a9d`, `11d53ed`, `e7b86c9` | Cumplido: pruebas API, integración y E2E pasan |
+| Pruebas unitarias | [tests_by_folder.txt](tests_by_folder.txt), `tests/unit/` | `c154920` | Cumplido: 29 casos recolectados; la suite completa pasó (277 pruebas) |
+| Pruebas de integración | [tests_by_folder.txt](tests_by_folder.txt), [Alembic upgrade](alembic_upgrade_head.txt), [Alembic downgrade](alembic_downgrade_base.txt), [suite](pytest_coverage.txt) | `3450f29`, `11d53ed` | Cumplido: 37 casos recolectados y migraciones con código 0; queda 1 xfail documentado (logout global) |
+| Pruebas E2E | [e2e_results.txt](e2e_results.txt), `tests/e2e/` | `e7b86c9` | Cumplido: 3 escenarios ejecutados con `E2E_REQUIRED=true` contra la API, PostgreSQL y Mailpit en Docker Compose (`3 passed`) |
+| Calidad y CI/CD | [Ruff check](ruff_check.txt), [Ruff format](ruff_format_check.txt), [pytest con cobertura](pytest_coverage.txt), [.github/workflows/ci.yml](../../.github/workflows/ci.yml) | `3c1f369`, `2fdb7fa`, `af964ab` | Parcial; Ruff y cobertura de 87,48 % cumplidos, pendiente captura del pipeline verde y del fallo bloqueado |
 | Kubero | URL de despliegue y logs sin secretos: **PENDIENTE DE ARIEL**. Captura del pipeline exitoso y del pipeline bloqueado con su corrección: **PENDIENTE DE CAPTURA**. | — | Pendiente de Ariel y de captura |
 
 ## Resumen de verificaciones guardadas
 
 - Ruff: `ruff check .` pasó y `ruff format --check .` confirmó los archivos formateados.
-- Cobertura: `244 passed, 3 skipped, 1 xfailed`; total **87,62 %**, sobre el mínimo configurado de 85 %.
-- Inventario por carpeta: 202 casos API, 23 integración, 20 unitarios y 3 E2E (248 recolectados en total).
+- Cobertura: `277 passed, 1 skipped, 3 deselected, 1 xfailed`; total **87,48 %**, sobre el mínimo configurado de 85 %.
+- Inventario por carpeta: 213 casos API, 37 integración, 29 unitarios y 3 E2E (282 recolectados en total).
 - Migraciones: `alembic upgrade head` y `alembic downgrade base` terminaron con código 0 sobre SQLite temporal.
-- E2E: se recolectaron los tres escenarios, pero se omitieron por `Connection refused` en `http://localhost:8000/health`.
+- E2E: los 3 escenarios se ejecutaron y pasaron (`3 passed`) contra la API levantada con Docker Compose y `E2E_REQUIRED=true`.
 
 ## Revisión de secretos
 
