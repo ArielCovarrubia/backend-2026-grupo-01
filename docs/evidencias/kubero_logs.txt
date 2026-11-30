@@ -1,27 +1,24 @@
-30/11/2026, 3:50:20 a.m. [web-66bd6b7f54/web] INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-30/11/2026, 3:50:20 a.m. [web-66bd6b7f54/web] INFO  [alembic.runtime.migration] Will assume transactional DDL.
-30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Started server process [1]
-30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Waiting for application startup.
-30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Application startup complete.
-30/11/2026, 3:50:25 a.m. [web-66bd6b7f54/web] INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-30/11/2026, 3:51:08 a.m. [web-66bd6b7f54/web] INFO:     10.42.46.140:58278 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 3:51:11 a.m. [web-66bd6b7f54/web] INFO:     10.42.46.140:58278 - "GET /docs HTTP/1.1" 200 OK
-30/11/2026, 3:51:12 a.m. [web-66bd6b7f54/web] INFO:     10.42.46.140:58278 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 3:52:19 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51294 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 3:52:19 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51294 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-30/11/2026, 3:52:24 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /docs HTTP/1.1" 200 OK
-30/11/2026, 3:52:24 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 3:52:25 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 3:52:26 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-30/11/2026, 3:52:27 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:51298 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 3:53:20 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:57142 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:53:26 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:53638 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:53:42 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:48194 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:53:58 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:58414 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:54:14 a.m. [web-66bd6b7f54/web] INFO:     10.42.229.35:38920 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:56:49 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.120:38054 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:57:04 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.120:42606 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
-30/11/2026, 3:57:33 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.120:53440 - "GET /health HTTP/1.1" 200 OK
-30/11/2026, 4:00:50 a.m. [web-66bd6b7f54/web] INFO:     10.42.100.108:47056 - "GET /docs HTTP/1.1" 200 OK
-30/11/2026, 4:00:51 a.m. [web-66bd6b7f54/web] INFO:     10.42.100.108:47056 - "GET /openapi.json HTTP/1.1" 200 OK
-30/11/2026, 4:04:36 a.m. [web-66bd6b7f54/web] INFO:     10.42.94.213:45982 - "GET / HTTP/1.1" 404 Not Found
+30/11/2026, 4:43:33 a.m. [web-5754484b5b/web] INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+30/11/2026, 4:43:33 a.m. [web-5754484b5b/web] INFO  [alembic.runtime.migration] Will assume transactional DDL.
+30/11/2026, 4:43:44 a.m. [web-5754484b5b/web] INFO:     Started server process [1]
+30/11/2026, 4:43:44 a.m. [web-5754484b5b/web] INFO:     Waiting for application startup.
+30/11/2026, 4:43:44 a.m. [web-5754484b5b/web] INFO:     Application startup complete.
+30/11/2026, 4:43:44 a.m. [web-5754484b5b/web] INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+30/11/2026, 4:43:56 a.m. [web-5754484b5b/web] INFO:     10.42.100.108:35342 - "GET /docs HTTP/1.1" 200 OK
+30/11/2026, 4:43:58 a.m. [web-5754484b5b/web] INFO:     10.42.100.108:35342 - "GET /openapi.json HTTP/1.1" 200 OK
+30/11/2026, 4:44:27 a.m. [web-5754484b5b/web] INFO:     10.42.100.108:43822 - "POST /usuarios/ HTTP/1.1" 409 Conflict
+30/11/2026, 4:44:46 a.m. [web-5754484b5b/web] INFO:     10.42.100.108:59080 - "POST /auth/login HTTP/1.1" 200 OK
+30/11/2026, 4:45:14 a.m. [web-5754484b5b/web] INFO:     10.42.100.108:47024 - "GET /categorias/ HTTP/1.1" 200 OK
+30/11/2026, 4:46:44 a.m. [web-5754484b5b/web] INFO:     10.42.94.120:43638 - "POST /habitos/?usuario_id=1 HTTP/1.1" 403 Forbidden
+30/11/2026, 4:47:03 a.m. [web-5754484b5b/web] INFO:     10.42.94.120:50816 - "POST /habitos/ HTTP/1.1" 201 Created
+30/11/2026, 4:48:05 a.m. [web-5754484b5b/web] INFO:     10.42.94.120:46676 - "POST /registros/ HTTP/1.1" 403 Forbidden
+30/11/2026, 4:56:06 a.m. [web-5754484b5b/web] INFO:     10.42.94.213:60246 - "POST /registros/ HTTP/1.1" 201 Created
+30/11/2026, 4:58:30 a.m. [web-5754484b5b/web] INFO:     10.42.94.213:51100 - "POST /registros/ HTTP/1.1" 409 Conflict
+30/11/2026, 5:02:40 a.m. [web-5754484b5b/web] INFO:     10.42.46.140:60894 - "GET /categorias/ HTTP/1.1" 401 Unauthorized
+30/11/2026, 5:03:27 a.m. [web-5754484b5b/web] INFO:     10.42.46.140:40888 - "POST /auth/refresh HTTP/1.1" 200 OK
+30/11/2026, 5:03:40 a.m. [web-5754484b5b/web] INFO:     10.42.46.140:52618 - "GET /usuarios/ HTTP/1.1" 403 Forbidden
+30/11/2026, 5:10:31 a.m. [web-5754484b5b/web] INFO:     10.42.229.35:59274 - "POST /categorias/ HTTP/1.1" 403 Forbidden
+30/11/2026, 5:11:39 a.m. [web-5754484b5b/web] INFO:     10.42.229.35:38752 - "POST /auth/forgot-password HTTP/1.1" 200 OK
+30/11/2026, 5:22:15 a.m. [web-5754484b5b/web] INFO:     10.42.94.213:32794 - "POST /auth/login HTTP/1.1" 200 OK
+30/11/2026, 5:35:40 a.m. [web-5754484b5b/web] INFO:     10.42.94.120:43848 - "DELETE /usuarios/4 HTTP/1.1" 204 No Content
+30/11/2026, 5:35:44 a.m. [web-5754484b5b/web] INFO:     10.42.94.120:43848 - "DELETE /usuarios/4 HTTP/1.1" 401 Unauthorized

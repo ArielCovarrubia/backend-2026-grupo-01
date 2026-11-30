@@ -598,7 +598,7 @@ Sin token o con un token inválido se responde **401**; con un token válido sin
 | --- | --- | --- | --- | --- |
 | Unitarias | `tests/unit/` | 29 | Reglas de dominio, servicios, credenciales, permisos y validación de tokens | Sin BD, red ni correo |
 | Integración | `tests/integration/` | 37 | Repositorios, unicidad, relaciones, refresh, consumo de recuperación, migraciones y seeders | BD aislada creada con `alembic upgrade head` y eliminada al terminar |
-| API | `tests/api/` | 229 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
+| API | `tests/api/` | 230 | Contrato HTTP, validaciones, permisos, OpenAPI y CORS | `TestClient` con SQLite en memoria |
 | E2E | `tests/e2e/` | 3 | Acceso y negocio; recuperación leyendo Mailpit; permisos 401, 403 y éxito | `httpx` contra la API levantada y Mailpit |
 
 Los datos de prueba son sintéticos y nunca se usan datos reales de usuarios. Los tokens vencidos se generan con tiempos controlados, sin esperas.
@@ -681,7 +681,7 @@ El detalle y la reproducción local están en [`docs/ci.md`](docs/ci.md).
 | URL base | `https://habitos-api.inf.uct.cl` |
 | Aplicación | habitos-api |
 | Imagen promovida en Kubero | `ghcr.io/arielcovarrubia/backend-2026-grupo-01:v1.0` |
-| SHA publicado por el tag `v1.0` | `44dd0235aabb86800ca5ad8d31a5819523340e35` |
+| SHA publicado por el tag `v1.0` | `2b3b2dda9cd2b3885b3a25dc1420d8e6d361d27a` |
 | Salud | [GET /health](https://habitos-api.inf.uct.cl/health) — HTTP 200 (`{"status":"ok","database":"ok"}`) |
 | Swagger/OpenAPI | [Abrir /docs](https://habitos-api.inf.uct.cl/docs) |
 | Evidencia de salud | [`docs/evidencias/kubero_health.txt`](docs/evidencias/kubero_health.txt) |
