@@ -758,7 +758,7 @@ En total: 23 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de
 ## Retroalimentación y evidencias
 - Observaciones del docente, cambios aplicados y su comprobación: [`docs/retroalimentacion.md`](docs/retroalimentacion.md).
 - Evidencias de verificación ligadas a commits (Ruff, pruebas por nivel, cobertura, migraciones y E2E): [`docs/evidencias/`](docs/evidencias/README.md).
-- Ejecuciones del pipeline: pestaña **Actions** del repositorio. Capturas de una ejecución exitosa y de un fallo bloqueado: _pendientes_.
+- Ejecuciones del pipeline: pestaña **Actions** del repositorio. Capturas de una ejecución exitosa, de un fallo de Ruff que bloquea la publicación y de su corrección: [`docs/evidencias/capturas/`](docs/evidencias/capturas/).
 
 ## Estado de los criterios
 
@@ -773,7 +773,7 @@ En total: 23 endpoints de negocio (incluido el registro `POST /usuarios/`), 6 de
 | 7. Pruebas unitarias | Listo (29 casos) | `tests/unit/` |
 | 8. Pruebas de integración | Listo (37 casos) | `tests/integration/` |
 | 9. Pruebas E2E | Listo (3 escenarios, también en CI) | `tests/e2e/`, `docs/evidencias/e2e_results.txt` |
-| 10. Calidad y CI/CD | Listo: Ruff, formato, tres niveles de prueba, cobertura y publicación solo tras CI exitoso. Faltan las capturas del pipeline verde y del fallo bloqueado | `.github/workflows/`, `docs/evidencias/` |
+| 10. Calidad y CI/CD | Listo: Ruff, formato, tres niveles de prueba, cobertura y publicación solo tras CI exitoso, con capturas del pipeline verde, del fallo bloqueado y de su corrección | `.github/workflows/`, `docs/evidencias/capturas/` |
 | 11. Operación en Kubero UCT | Listo: API disponible en `https://habitos-api.inf.uct.cl` | [Despliegue en Kubero UCT](#despliegue-en-kubero-uct) |
 
 ## Apoyo externo
