@@ -278,6 +278,14 @@ def generar_openapi():
                 publicacion = ruta in rutas_publicas
                 if ruta == "/auth/logout":
                     publicacion = True
+                # FastAPI nombra "HTTPBearer" al esquema de la dependencia; se renombra
+                # al único esquema publicado para que Swagger envíe el token al autorizar.
+                if "security" in operacion:
+                    operacion["security"] = [
+                        {("bearerAuth" if nombre == "HTTPBearer" else nombre): alcance}
+                        for requisito in operacion["security"]
+                        for nombre, alcance in requisito.items()
+                    ]
                 if not publicacion:
                     operacion.setdefault("security", [{"bearerAuth": []}])
                 if "401" not in operacion["responses"] and not publicacion:
